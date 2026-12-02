@@ -766,6 +766,8 @@
     <button type="button" class="fb-sw" data-tc="tc-navy" style="--sw:#16283d" title="نص كحلي" aria-label="نص كحلي"></button>
     <button type="button" class="fb-sw" data-hl="hl-yellow" style="--sw:#fff3bf" title="تظليل أصفر" aria-label="تظليل أصفر"></button>
     <button type="button" class="fb-sw" data-hl="hl-green" style="--sw:#d3f9e5" title="تظليل أخضر" aria-label="تظليل أخضر"></button>
+    <input type="color" class="fb-color" id="fbTextColor" value="#C66B3D" title="لون نص مخصص" aria-label="اختيار لون نص مخصص" />
+    <input type="color" class="fb-color" id="fbHlColor" value="#fff3bf" title="لون تظليل مخصص" aria-label="اختيار لون تظليل مخصص" />
   </div>
 
     <div class="toolbar-wrap">
@@ -1083,6 +1085,10 @@
     <div class="tb-popover" id="formatPopover" hidden>
       <div class="pop-head" id="formatPopoverTitle">لون النص</div>
       <div class="pop-grid" id="formatPopoverGrid"></div>
+      <div class="pop-pick">
+        <input class="mini-color" type="color" id="popColorInput" value="#C66B3D" aria-label="اختيار لون بالمنزلق" title="اختيار أي لون بالمنزلق" />
+        <span>أي لون…</span>
+      </div>
       <button class="pop-clear" type="button" id="formatPopoverClear">إزالة التنسيق</button>
     </div>
 
@@ -1099,6 +1105,8 @@
       <button class="qb-sw" type="button" data-hl="hl-yellow" style="--sw:#fff3bf" title="تظليل أصفر" aria-label="تظليل أصفر"></button>
       <button class="qb-sw" type="button" data-hl="hl-green" style="--sw:#d3f9e5" title="تظليل أخضر" aria-label="تظليل أخضر"></button>
       <button class="qb-sw" type="button" data-hl="hl-coral" style="--sw:#ffe0d6" title="تظليل مرجاني" aria-label="تظليل مرجاني"></button>
+      <input type="color" class="qb-color" id="qbTextColor" value="#C66B3D" title="لون نص مخصص" aria-label="اختيار لون نص مخصص" />
+      <input type="color" class="qb-color" id="qbHlColor" value="#fff3bf" title="لون تظليل مخصص" aria-label="اختيار لون تظليل مخصص" />
       <span class="qb-sep" aria-hidden="true"></span>
       <button class="qb-btn qb-fs" type="button" data-fs-step="down" title="تصغير النص المحدد" aria-label="تصغير النص المحدد">A−</button>
       <button class="qb-btn qb-fs" type="button" data-fs-step="up" title="تكبير النص المحدد" aria-label="تكبير النص المحدد">A+</button>
@@ -1405,6 +1413,7 @@
           <option value="rose">وردي</option>
           <option value="slate">رمادي</option>
         </select>
+        <input type="color" class="mini-color" id="tableColorCustom" value="#16283d" title="لون مخصص لترويسة الجدول" aria-label="لون مخصص لترويسة الجدول" />
       </div>
     </div>
     <div class="table-grid">
@@ -1726,6 +1735,7 @@
         <option value="amber">عنبري</option>
         <option value="rose">وردي</option>
       </select>
+      <input type="color" class="mini-color" id="shapeColorCustom" value="#16283d" title="لون مخصص للشكل" aria-label="لون مخصص للشكل" />
     </div>
     <div class="dialog-actions">
       <button class="btn btn-ghost" type="button" data-close>إلغاء</button>

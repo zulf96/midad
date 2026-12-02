@@ -119,6 +119,25 @@ test('quick action targets exist in the page', () => {
   assert.ok(readFileSync(root + 'src/app.js', 'utf8').includes("kind === 'print'"));
 });
 
+test('every color tool has a color box', () => {
+  const tpl = readFileSync(root + 'template.html', 'utf8');
+  /* صناديق اختيار أي لون في كل أداة ألوان */
+  for (const id of ['popColorInput', 'fbTextColor', 'fbHlColor', 'qbTextColor', 'qbHlColor', 'tableColorCustom', 'shapeColorCustom']) {
+    assert.match(tpl, new RegExp('id="' + id + '"'), 'missing color box ' + id);
+  }
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  assert.ok(app.includes("bindColorPicker($('#fbTextColor'), 'text')"));
+  assert.ok(app.includes("bindColorPicker($('#fbHlColor'), 'highlight')"));
+  assert.ok(app.includes("bindColorPicker($('#qbTextColor'), 'text')"));
+  assert.ok(app.includes('function applyPickedColor'));
+  assert.ok(app.includes("tableColor.dataset.customHex = hex"));
+  assert.ok(app.includes("shapeColor.dataset.customHex = hex"));
+  const css = readFileSync(root + 'styles/simple.css', 'utf8');
+  assert.ok(css.includes('.format-bar input.fb-color{'));
+  assert.ok(css.includes('.tb-popover .pop-pick input[type="color"]{'));
+  assert.ok(readFileSync(root + 'styles/app.css', 'utf8').includes('.doc-table.tbl-custom th{'));
+});
+
 test('color, highlight and border popovers are visible', () => {
   const css = readFileSync(root + 'styles/simple.css', 'utf8');
   const hideLine = css.slice(css.indexOf('.quick-bar,'), css.indexOf('\n', css.indexOf('.quick-bar,')));

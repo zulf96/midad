@@ -2618,6 +2618,7 @@ body[data-night="on"] .qa-rich ol li::marker{ color:#ffb08f; }
 .doc-table.doc-table-soft td{ border-top:1px solid #eef4f6; }
 .doc-table.doc-table-soft tbody tr:nth-child(even){ background:#fafdfe; }
 .doc-table.tbl-coral th{ background:linear-gradient(135deg,var(--clay),var(--clay-deep)); }
+.doc-table.tbl-custom th{ background:var(--tbl-hex,var(--navy)); }
 .doc-table.tbl-green th{ background:linear-gradient(135deg,var(--moss),var(--moss-deep)); }
 .doc-table.tbl-navy th{ background:linear-gradient(135deg,var(--ink),var(--navy-deep)); }
 .doc-table.tbl-purple th{ background:#3F4D2B; }
@@ -3715,6 +3716,12 @@ body{ padding-block-end:70px !important; }
 .fb-label{ font-size:10px; color:var(--ui-ink); opacity:.6; font-weight:700; padding-inline:6px; white-space:nowrap; }
 .format-bar button{ min-width:24px; height:22px; padding:0 5px; border:1px solid var(--ui-line); border-radius:5px; background:var(--ui); color:var(--ui-ink); font:700 11px var(--font-body); }
 .format-bar button.is-active{ background:var(--ui-accent); border-color:var(--ui-accent); color:#fff; }
+/* صناديق اختيار أي لون داخل أدوات الألوان */
+.format-bar input.fb-color{ flex:0 0 28px; width:28px; height:22px; min-width:28px; padding:1px; border:1px solid var(--ui-line); border-radius:5px; background:var(--ui); cursor:pointer; }
+.quick-bar input.qb-color{ flex:0 0 24px; width:24px; height:24px; padding:1px; border:1px solid var(--ui-line); border-radius:50%; background:var(--ui); cursor:pointer; }
+.tb-popover .pop-pick{ display:flex; align-items:center; gap:8px; margin-top:9px; padding-top:9px; border-top:1px solid var(--ui-line); }
+.tb-popover .pop-pick input[type="color"]{ width:42px; height:27px; padding:2px; border:1px solid var(--ui-line); border-radius:5px; background:var(--ui); cursor:pointer; }
+.tb-popover .pop-pick span{ font:700 11px var(--font-body); color:var(--ui-ink); opacity:.75; }
 .format-bar button.fb-sw{ flex:0 0 18px; min-width:18px; width:18px; height:18px; min-height:18px; padding:0; aspect-ratio:1 / 1; border-radius:50%; background:var(--sw); border:2px solid var(--ui); box-shadow:0 0 0 1px var(--ui-line); }
 body[data-view="library"] .format-bar,body[data-view="library"] .menu-strip{ display:none; }
 .editor-sidebar{ top:var(--chrome-top) !important; }
@@ -4602,6 +4609,8 @@ body[data-night="on"]{
     <button type="button" class="fb-sw" data-tc="tc-navy" style="--sw:#16283d" title="نص كحلي" aria-label="نص كحلي"></button>
     <button type="button" class="fb-sw" data-hl="hl-yellow" style="--sw:#fff3bf" title="تظليل أصفر" aria-label="تظليل أصفر"></button>
     <button type="button" class="fb-sw" data-hl="hl-green" style="--sw:#d3f9e5" title="تظليل أخضر" aria-label="تظليل أخضر"></button>
+    <input type="color" class="fb-color" id="fbTextColor" value="#C66B3D" title="لون نص مخصص" aria-label="اختيار لون نص مخصص" />
+    <input type="color" class="fb-color" id="fbHlColor" value="#fff3bf" title="لون تظليل مخصص" aria-label="اختيار لون تظليل مخصص" />
   </div>
 
     <div class="toolbar-wrap">
@@ -4919,6 +4928,10 @@ body[data-night="on"]{
     <div class="tb-popover" id="formatPopover" hidden>
       <div class="pop-head" id="formatPopoverTitle">لون النص</div>
       <div class="pop-grid" id="formatPopoverGrid"></div>
+      <div class="pop-pick">
+        <input class="mini-color" type="color" id="popColorInput" value="#C66B3D" aria-label="اختيار لون بالمنزلق" title="اختيار أي لون بالمنزلق" />
+        <span>أي لون…</span>
+      </div>
       <button class="pop-clear" type="button" id="formatPopoverClear">إزالة التنسيق</button>
     </div>
 
@@ -4935,6 +4948,8 @@ body[data-night="on"]{
       <button class="qb-sw" type="button" data-hl="hl-yellow" style="--sw:#fff3bf" title="تظليل أصفر" aria-label="تظليل أصفر"></button>
       <button class="qb-sw" type="button" data-hl="hl-green" style="--sw:#d3f9e5" title="تظليل أخضر" aria-label="تظليل أخضر"></button>
       <button class="qb-sw" type="button" data-hl="hl-coral" style="--sw:#ffe0d6" title="تظليل مرجاني" aria-label="تظليل مرجاني"></button>
+      <input type="color" class="qb-color" id="qbTextColor" value="#C66B3D" title="لون نص مخصص" aria-label="اختيار لون نص مخصص" />
+      <input type="color" class="qb-color" id="qbHlColor" value="#fff3bf" title="لون تظليل مخصص" aria-label="اختيار لون تظليل مخصص" />
       <span class="qb-sep" aria-hidden="true"></span>
       <button class="qb-btn qb-fs" type="button" data-fs-step="down" title="تصغير النص المحدد" aria-label="تصغير النص المحدد">A−</button>
       <button class="qb-btn qb-fs" type="button" data-fs-step="up" title="تكبير النص المحدد" aria-label="تكبير النص المحدد">A+</button>
@@ -5241,6 +5256,7 @@ body[data-night="on"]{
           <option value="rose">وردي</option>
           <option value="slate">رمادي</option>
         </select>
+        <input type="color" class="mini-color" id="tableColorCustom" value="#16283d" title="لون مخصص لترويسة الجدول" aria-label="لون مخصص لترويسة الجدول" />
       </div>
     </div>
     <div class="table-grid">
@@ -5562,6 +5578,7 @@ body[data-night="on"]{
         <option value="amber">عنبري</option>
         <option value="rose">وردي</option>
       </select>
+      <input type="color" class="mini-color" id="shapeColorCustom" value="#16283d" title="لون مخصص للشكل" aria-label="لون مخصص للشكل" />
     </div>
     <div class="dialog-actions">
       <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
@@ -10356,6 +10373,79 @@ formatPopoverClear.addEventListener('click', () => {
   closeFormatPopover();
 });
 
+/* ---------- صناديق الألوان: اختيار أي لون في كل أداة ألوان ---------- */
+function rememberPickedColor(hex) {
+  const doc = activeDoc();
+  if (!doc || !hex) return;
+  doc.customColors = doc.customColors || [];
+  if (!doc.customColors.includes(hex)) {
+    doc.customColors.unshift(hex);
+    doc.customColors = doc.customColors.slice(0, 40);
+    renderCustomColorsList(doc);
+    saveNow();
+  }
+}
+
+function applyPickedColor(hex, kind) {
+  if (!hex) return false;
+  const ok = applyInlineStyle(kind === 'highlight' ? 'background-color' : 'color', hex);
+  if (ok) rememberPickedColor(hex);
+  return ok;
+}
+
+/* يربط صندوق لون بأداة: kind = 'text' | 'highlight' */
+function bindColorPicker(el, kind) {
+  if (!el) return;
+  el.addEventListener('change', () => applyPickedColor(el.value, kind));
+}
+
+/* نافذة لون النص/التظليل */
+const popColorInput = $('#popColorInput');
+if (popColorInput) {
+  popColorInput.addEventListener('change', () => {
+    if (applyPickedColor(popColorInput.value, popoverMode === 'highlight' ? 'highlight' : 'text')) closeFormatPopover();
+  });
+}
+/* شريط التنسيق العائم + الشريط السريع */
+bindColorPicker($('#fbTextColor'), 'text');
+bindColorPicker($('#fbHlColor'), 'highlight');
+bindColorPicker($('#qbTextColor'), 'text');
+bindColorPicker($('#qbHlColor'), 'highlight');
+
+/* لون مخصص لترويسة الجدول */
+const tableColorCustom = $('#tableColorCustom');
+if (tableColorCustom) {
+  tableColorCustom.addEventListener('change', () => {
+    const hex = normalizeHexColor(tableColorCustom.value);
+    if (!hex) return;
+    if (!tableColor.querySelector('option[value="custom"]')) {
+      const opt = document.createElement('option');
+      opt.value = 'custom';
+      opt.textContent = 'مخصص';
+      tableColor.appendChild(opt);
+    }
+    tableColor.value = 'custom';
+    tableColor.dataset.customHex = hex;
+  });
+}
+
+/* لون مخصص للشكل */
+const shapeColorCustom = $('#shapeColorCustom');
+if (shapeColorCustom) {
+  shapeColorCustom.addEventListener('change', () => {
+    const hex = normalizeHexColor(shapeColorCustom.value);
+    if (!hex) return;
+    if (!shapeColor.querySelector('option[value="custom"]')) {
+      const opt = document.createElement('option');
+      opt.value = 'custom';
+      opt.textContent = 'مخصص';
+      shapeColor.appendChild(opt);
+    }
+    shapeColor.value = 'custom';
+    shapeColor.dataset.customHex = hex;
+  });
+}
+
 /* ---------- شريط الوصول السريع المصغر (مثبت أسفل الشاشة) ---------- */
 let quickBarTimer = null;
 
@@ -11239,12 +11329,13 @@ eqCustomInsert.addEventListener('click', () => {
 function buildTableHtml(rows, cols, withHeader) {
   const style = tableStyle.value || 'banded';
   const color = tableColor.value || 'navy';
+  const tableHex = color === 'custom' ? normalizeHexColor(tableColor.dataset.customHex || '') : '';
   const align = tableAlign.value || 'right';
   const caption = tableCaption.value.trim();
   const borders = tableBorders.checked;
   let cls = 'doc-table doc-table-' + style + ' tbl-' + color + ' align-' + align;
   if (!borders) cls += ' bd-none';
-  let html = '<table class="' + cls + '">';
+  let html = '<table class="' + cls + '"' + (tableHex ? ' style="--tbl-hex:' + tableHex + '"' : '') + '>';
   if (caption) html += '<caption>' + esc(caption) + '</caption>';
   html += '<tbody>';
   for (let r = 0; r < rows; r++) {
@@ -14098,9 +14189,11 @@ shapePicker.addEventListener('click', event => {
 });
 
 shapeInsertBtn.addEventListener('click', () => {
-  const color = shapeColor.value || 'navy';
+  const shapeHex = shapeColor.value === 'custom' ? normalizeHexColor(shapeColor.dataset.customHex || '') : '';
+  const color = shapeHex ? 'custom' : (shapeColor.value || 'navy');
   const text = shapeText.value.trim() || 'اكتب هنا';
-  insertHtml('<div class="shape shape-' + selectedShape + ' shape-' + color + '">' + esc(text) + '</div><p><br></p>');
+  const customStyle = shapeHex ? ' style="--shape-color:' + shapeHex + ';--shape-soft:' + shapeHex + '26"' : '';
+  insertHtml('<div class="shape shape-' + selectedShape + ' shape-' + color + '"' + customStyle + '>' + esc(text) + '</div><p><br></p>');
   shapeDialog.close();
   toast('أُدرج الشكل. انقر داخله لتعديل النص.');
 });

@@ -2587,6 +2587,7 @@ body[data-night="on"] .qa-rich ol li::marker{ color:#ffb08f; }
 .doc-table.doc-table-soft td{ border-top:1px solid #eef4f6; }
 .doc-table.doc-table-soft tbody tr:nth-child(even){ background:#fafdfe; }
 .doc-table.tbl-coral th{ background:linear-gradient(135deg,var(--clay),var(--clay-deep)); }
+.doc-table.tbl-custom th{ background:var(--tbl-hex,var(--navy)); }
 .doc-table.tbl-green th{ background:linear-gradient(135deg,var(--moss),var(--moss-deep)); }
 .doc-table.tbl-navy th{ background:linear-gradient(135deg,var(--ink),var(--navy-deep)); }
 .doc-table.tbl-purple th{ background:#3F4D2B; }

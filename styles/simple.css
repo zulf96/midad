@@ -131,6 +131,12 @@ body{ padding-block-end:70px !important; }
 .fb-label{ font-size:10px; color:var(--ui-ink); opacity:.6; font-weight:700; padding-inline:6px; white-space:nowrap; }
 .format-bar button{ min-width:24px; height:22px; padding:0 5px; border:1px solid var(--ui-line); border-radius:5px; background:var(--ui); color:var(--ui-ink); font:700 11px var(--font-body); }
 .format-bar button.is-active{ background:var(--ui-accent); border-color:var(--ui-accent); color:#fff; }
+/* صناديق اختيار أي لون داخل أدوات الألوان */
+.format-bar input.fb-color{ flex:0 0 28px; width:28px; height:22px; min-width:28px; padding:1px; border:1px solid var(--ui-line); border-radius:5px; background:var(--ui); cursor:pointer; }
+.quick-bar input.qb-color{ flex:0 0 24px; width:24px; height:24px; padding:1px; border:1px solid var(--ui-line); border-radius:50%; background:var(--ui); cursor:pointer; }
+.tb-popover .pop-pick{ display:flex; align-items:center; gap:8px; margin-top:9px; padding-top:9px; border-top:1px solid var(--ui-line); }
+.tb-popover .pop-pick input[type="color"]{ width:42px; height:27px; padding:2px; border:1px solid var(--ui-line); border-radius:5px; background:var(--ui); cursor:pointer; }
+.tb-popover .pop-pick span{ font:700 11px var(--font-body); color:var(--ui-ink); opacity:.75; }
 .format-bar button.fb-sw{ flex:0 0 18px; min-width:18px; width:18px; height:18px; min-height:18px; padding:0; aspect-ratio:1 / 1; border-radius:50%; background:var(--sw); border:2px solid var(--ui); box-shadow:0 0 0 1px var(--ui-line); }
 body[data-view="library"] .format-bar,body[data-view="library"] .menu-strip{ display:none; }
 .editor-sidebar{ top:var(--chrome-top) !important; }

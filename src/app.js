@@ -4179,6 +4179,79 @@ formatPopoverClear.addEventListener('click', () => {
   closeFormatPopover();
 });
 
+/* ---------- صناديق الألوان: اختيار أي لون في كل أداة ألوان ---------- */
+function rememberPickedColor(hex) {
+  const doc = activeDoc();
+  if (!doc || !hex) return;
+  doc.customColors = doc.customColors || [];
+  if (!doc.customColors.includes(hex)) {
+    doc.customColors.unshift(hex);
+    doc.customColors = doc.customColors.slice(0, 40);
+    renderCustomColorsList(doc);
+    saveNow();
+  }
+}
+
+function applyPickedColor(hex, kind) {
+  if (!hex) return false;
+  const ok = applyInlineStyle(kind === 'highlight' ? 'background-color' : 'color', hex);
+  if (ok) rememberPickedColor(hex);
+  return ok;
+}
+
+/* يربط صندوق لون بأداة: kind = 'text' | 'highlight' */
+function bindColorPicker(el, kind) {
+  if (!el) return;
+  el.addEventListener('change', () => applyPickedColor(el.value, kind));
+}
+
+/* نافذة لون النص/التظليل */
+const popColorInput = $('#popColorInput');
+if (popColorInput) {
+  popColorInput.addEventListener('change', () => {
+    if (applyPickedColor(popColorInput.value, popoverMode === 'highlight' ? 'highlight' : 'text')) closeFormatPopover();
+  });
+}
+/* شريط التنسيق العائم + الشريط السريع */
+bindColorPicker($('#fbTextColor'), 'text');
+bindColorPicker($('#fbHlColor'), 'highlight');
+bindColorPicker($('#qbTextColor'), 'text');
+bindColorPicker($('#qbHlColor'), 'highlight');
+
+/* لون مخصص لترويسة الجدول */
+const tableColorCustom = $('#tableColorCustom');
+if (tableColorCustom) {
+  tableColorCustom.addEventListener('change', () => {
+    const hex = normalizeHexColor(tableColorCustom.value);
+    if (!hex) return;
+    if (!tableColor.querySelector('option[value="custom"]')) {
+      const opt = document.createElement('option');
+      opt.value = 'custom';
+      opt.textContent = 'مخصص';
+      tableColor.appendChild(opt);
+    }
+    tableColor.value = 'custom';
+    tableColor.dataset.customHex = hex;
+  });
+}
+
+/* لون مخصص للشكل */
+const shapeColorCustom = $('#shapeColorCustom');
+if (shapeColorCustom) {
+  shapeColorCustom.addEventListener('change', () => {
+    const hex = normalizeHexColor(shapeColorCustom.value);
+    if (!hex) return;
+    if (!shapeColor.querySelector('option[value="custom"]')) {
+      const opt = document.createElement('option');
+      opt.value = 'custom';
+      opt.textContent = 'مخصص';
+      shapeColor.appendChild(opt);
+    }
+    shapeColor.value = 'custom';
+    shapeColor.dataset.customHex = hex;
+  });
+}
+
 /* ---------- شريط الوصول السريع المصغر (مثبت أسفل الشاشة) ---------- */
 let quickBarTimer = null;
 
@@ -5062,12 +5135,13 @@ eqCustomInsert.addEventListener('click', () => {
 function buildTableHtml(rows, cols, withHeader) {
   const style = tableStyle.value || 'banded';
   const color = tableColor.value || 'navy';
+  const tableHex = color === 'custom' ? normalizeHexColor(tableColor.dataset.customHex || '') : '';
   const align = tableAlign.value || 'right';
   const caption = tableCaption.value.trim();
   const borders = tableBorders.checked;
   let cls = 'doc-table doc-table-' + style + ' tbl-' + color + ' align-' + align;
   if (!borders) cls += ' bd-none';
-  let html = '<table class="' + cls + '">';
+  let html = '<table class="' + cls + '"' + (tableHex ? ' style="--tbl-hex:' + tableHex + '"' : '') + '>';
   if (caption) html += '<caption>' + esc(caption) + '</caption>';
   html += '<tbody>';
   for (let r = 0; r < rows; r++) {
@@ -7921,9 +7995,11 @@ shapePicker.addEventListener('click', event => {
 });
 
 shapeInsertBtn.addEventListener('click', () => {
-  const color = shapeColor.value || 'navy';
+  const shapeHex = shapeColor.value === 'custom' ? normalizeHexColor(shapeColor.dataset.customHex || '') : '';
+  const color = shapeHex ? 'custom' : (shapeColor.value || 'navy');
   const text = shapeText.value.trim() || 'اكتب هنا';
-  insertHtml('<div class="shape shape-' + selectedShape + ' shape-' + color + '">' + esc(text) + '</div><p><br></p>');
+  const customStyle = shapeHex ? ' style="--shape-color:' + shapeHex + ';--shape-soft:' + shapeHex + '26"' : '';
+  insertHtml('<div class="shape shape-' + selectedShape + ' shape-' + color + '"' + customStyle + '>' + esc(text) + '</div><p><br></p>');
   shapeDialog.close();
   toast('أُدرج الشكل. انقر داخله لتعديل النص.');
 });
