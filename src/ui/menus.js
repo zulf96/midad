@@ -19,7 +19,10 @@
     ]],
     ['عرض', [
       ['#rulerBtn', 'مسطرة', 'i-ruler'],
-      ['#previewBtn', 'معاينة', 'i-eye']
+      ['#previewBtn', 'معاينة', 'i-eye'],
+      ['#zoomOutBtn', 'تصغير', '', '−'],
+      ['#zoomResetBtn', 'الحجم الأصلي', '', '١٠٠٪'],
+      ['#zoomInBtn', 'تكبير', '', '+']
     ]],
     ['مساعدة', [
       ['#creditsBtn', 'عن مِداد', 'i-help']
@@ -31,9 +34,11 @@
   box.setAttribute('aria-label', 'أوامر المستند');
   box.innerHTML = groups.map(([title, items]) =>
     '<div class="qa-group"><p class="qa-title">' + title + '</p><div class="qa-grid">' +
-    items.map(([sel, label, icon]) =>
+    items.map(([sel, label, icon, glyph]) =>
       '<button type="button" class="qa-btn" data-qa-target="' + sel + '" title="' + label + '">' +
-        '<svg aria-hidden="true"><use href="#' + icon + '"/></svg><span>' + label + '</span></button>'
+        (glyph ? '<span class="qa-glyph" aria-hidden="true">' + glyph + '</span>' :
+          '<svg aria-hidden="true"><use href="#' + icon + '"/></svg>') +
+        '<span>' + label + '</span></button>'
     ).join('') + '</div></div>'
   ).join('');
   rail.prepend(box);

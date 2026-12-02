@@ -46,6 +46,7 @@ test('tool sidebar shows all tools as a full panel', () => {
 
 test('page centers responsively and zoom uses css variable', () => {
   const css = readFileSync(root + 'styles/simple.css', 'utf8');
+  assert.ok(css.includes('.view-editor{ display:block !important; max-width:none !important; margin:0 !important; min-height:0 !important; }'));
   assert.ok(css.includes('.canvas-wrap{ display:block !important; overflow-x:auto !important; }'));
   assert.ok(css.includes('.canvas{ display:block !important; width:max-content !important; max-width:100% !important; margin-left:auto !important; margin-right:auto !important; }'));
   assert.ok(css.includes('width:calc(var(--page-w,794px) * var(--doc-zoom,1)) !important'));
@@ -92,6 +93,18 @@ test('no AI-looking icons remain', () => {
   assert.ok(tpl.includes('id="i-proof"'));
   const app = readFileSync(root + 'src/app.js', 'utf8');
   assert.ok(!app.includes('i-sparkle'));
+});
+
+test('zoom controls stay visible', () => {
+  const css = readFileSync(root + 'styles/simple.css', 'utf8');
+  const hideLine = css.slice(css.indexOf('.app-header #findBtn'), css.indexOf('\n', css.indexOf('.app-header #findBtn')));
+  assert.ok(!hideLine.includes('#zoomGroup'));
+  assert.ok(css.includes('.app-header #zoomGroup{ display:flex !important; }'));
+  assert.ok(readFileSync(root + 'template.html', 'utf8').includes('id="zoomGroup"'));
+  const menus = readFileSync(root + 'src/ui/menus.js', 'utf8');
+  assert.ok(menus.includes("['#zoomOutBtn'"));
+  assert.ok(menus.includes("['#zoomInBtn'"));
+  assert.ok(menus.includes("qa-glyph"));
 });
 
 test('document settings button present', () => {

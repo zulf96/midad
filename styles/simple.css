@@ -54,7 +54,10 @@ body.tools-open .editor-toolbar{ transform:none; }
 ::-webkit-scrollbar{ width:8px; height:8px; }
 ::-webkit-scrollbar-thumb{ background:var(--ui-accent); border-radius:8px; }
 ::-webkit-scrollbar-track{ background:transparent; }
-.app-header #findBtn,.app-header #sidebarToggle,.app-header #zoomGroup,.app-header #previewBtn,.app-header .export-wrap,.app-header #printBtn,.app-header #creditsBtnEditor{ display:none !important; }
+.app-header #findBtn,.app-header #sidebarToggle,.app-header #previewBtn,.app-header .export-wrap,.app-header #printBtn,.app-header #creditsBtnEditor{ display:none !important; }
+/* إبقاء أدوات التكبير ظاهرة دائماً في كل أحجام الشاشات */
+.app-header #zoomGroup{ display:flex !important; }
+.qa-glyph{ display:flex; align-items:center; justify-content:center; width:18px; height:18px; font:800 15px/1 var(--font-body); color:var(--ui-accent); }
 .editor-toolbar{ scrollbar-width:thin; scrollbar-color:var(--ui-accent) transparent; }
 .editor-toolbar::-webkit-scrollbar{ width:8px; }
 .editor-toolbar::-webkit-scrollbar-thumb{ background:var(--ui-line); border-radius:8px; }
@@ -76,6 +79,7 @@ body.tools-open .editor-toolbar{ transform:none; }
 .editor-toolbar .tool-group-trigger svg{ width:16px; height:16px; }
 .editor-toolbar .tool-group-trigger .tg-label{ display:inline !important; font-size:12px; }
 .editor-toolbar .tb-btn{ width:34px; min-height:32px; color:var(--ui-ink) !important; }
+.view-editor{ display:block !important; max-width:none !important; margin:0 !important; min-height:0 !important; }
 .editor-main{ display:block !important; padding-inline-start:0 !important; padding-block-start:var(--chrome-top) !important; }
 .canvas-wrap{ padding:18px clamp(8px,3vw,32px) 42px !important; background:var(--paste) !important; min-height:calc(100vh - var(--chrome-top) - 28px); }
 /* منطقة الورقة: تمرير أفقي فقط عند التكبير، وتوسيط تلقائي حسب حجم الشاشة */
