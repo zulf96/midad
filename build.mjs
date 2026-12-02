@@ -38,9 +38,9 @@ const html = template
 if (html.includes('<style id="appStyles"></style>') || html.includes('<script id="appCode"></script>')) {
   throw new Error('build markers were not replaced');
 }
-for (const target of ['midad-app.html', 'midad-app-v2.html', 'midad-desktop/app/index.html', 'midad/midad-desktop/app/index.html']) {
+for (const target of ['midad-app.html']) {
   const full = root + target;
   mkdirSync(full.slice(0, full.lastIndexOf('/')), { recursive: true });
   writeFileSync(full, html, 'utf8');
 }
-console.log(`built midad-app.html (${html.length} chars) and 2 copies`);
+console.log(`built midad-app.html (${html.length} chars) — single copy`);
