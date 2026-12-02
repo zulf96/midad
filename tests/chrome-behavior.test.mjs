@@ -44,12 +44,16 @@ test('tool sidebar shows all tools as a full panel', () => {
   assert.ok(html.includes('width:230px !important'));
 });
 
-test('page centers and zoom uses css variable', () => {
+test('page centers responsively and zoom uses css variable', () => {
   const css = readFileSync(root + 'styles/simple.css', 'utf8');
-  assert.ok(css.includes('.canvas{ display:flex !important; flex-direction:column; width:min(var(--page-w,794px),100%) !important; margin:0 !important; }'));
-  assert.ok(css.includes('justify-content:center !important'));
+  assert.ok(css.includes('.canvas-wrap{ display:block !important; overflow-x:auto !important; }'));
+  assert.ok(css.includes('.canvas{ display:block !important; width:max-content !important; max-width:100% !important; margin-left:auto !important; margin-right:auto !important; }'));
   assert.ok(css.includes('width:calc(var(--page-w,794px) * var(--doc-zoom,1)) !important'));
+  assert.ok(css.includes('margin-left:auto !important; margin-right:auto !important; box-shadow'));
+  assert.ok(!css.includes('width:calc(var(--page-w,794px) * var(--doc-zoom,1)) !important; max-width:100%'));
   assert.ok(css.includes('body[data-zoom="1"] .paper{ width:min(var(--page-w,794px),100%) !important; }'));
+  assert.ok(css.includes('@media (max-width:900px)'));
+  assert.ok(css.includes('@media (min-width:1400px)'));
   const app = readFileSync(root + 'src/app.js', 'utf8');
   assert.ok(app.includes("setProperty('--doc-zoom'"));
   assert.ok(!app.includes('docCanvas.style.zoom'));
