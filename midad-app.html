@@ -3630,7 +3630,7 @@ body[data-view="editor"] #libraryHeader{ display:none !important; }
   width:min(340px,92vw) !important; max-height:calc(100vh - var(--top1) - 40px) !important;
   z-index:610 !important; background:var(--ui) !important; border:1px solid var(--ui-line) !important;
   border-radius:0 0 10px 0; overflow:auto; transform:translateY(-10px); opacity:0; visibility:hidden; pointer-events:none;
-  transition:transform .16s ease,opacity .16s ease,visibility .16s; box-shadow:0 14px 34px rgba(0,0,0,.16);
+  transition:transform .1s ease,opacity .1s ease,visibility .1s; box-shadow:0 14px 34px rgba(0,0,0,.16);
 }
 body.nav-open .editor-sidebar{ transform:none; opacity:1; visibility:visible; pointer-events:auto; }
 .settings-toggle{ white-space:nowrap; }
@@ -3641,7 +3641,7 @@ body.nav-open .editor-sidebar{ transform:none; opacity:1; visibility:visible; po
   display:block !important; z-index:600 !important; background:var(--ui) !important;
   border:1px solid var(--ui-line) !important; border-radius:0 0 10px 0;
   transform:translateY(-10px); opacity:0; visibility:hidden; pointer-events:none;
-  transition:transform .16s ease,opacity .16s ease,visibility .16s;
+  transition:transform .1s ease,opacity .1s ease,visibility .1s;
   box-shadow:0 14px 34px rgba(0,0,0,.16);
 }
 body.tools-open .editor-toolbar{ transform:none; opacity:1; visibility:visible; pointer-events:auto; }
@@ -10474,13 +10474,26 @@ function bindColorPicker(el, kind, onDone) {
   el.addEventListener('change', apply);
 }
 
-/* نافذة لون النص/التظليل */
-bindColorPicker($('#popColorInput'), () => (popoverMode === 'highlight' ? 'highlight' : 'text'), () => closeFormatPopover());
+/* نافذة لون النص/التظليل — لا نُغلقها بعد اختيار اللون حتى يتيح اختيار ألوان متعددة */
+bindColorPicker($('#popColorInput'), () => (popoverMode === 'highlight' ? 'highlight' : 'text'));
 /* شريط التنسيق العائم + الشريط السريع */
 bindColorPicker($('#fbTextColor'), 'text');
 bindColorPicker($('#fbHlColor'), 'highlight');
 bindColorPicker($('#qbTextColor'), 'text');
 bindColorPicker($('#qbHlColor'), 'highlight');
+
+/* ---------- حفظ تحديد النص ----------
+   النقر على أي عنصر واجهة لا يُسقط التحديد — ما عدا صفحة الكتابة والمدخلات
+   (المدخلات تحتاج تركيزاً عادياً، وحوار نظام اللون لا يعمل مع preventDefault).
+   عناصر قابلة للتمرير مستثناة حتى لا يتعطّل سحب شريط التمرير. */
+document.addEventListener('mousedown', event => {
+  const target = event.target;
+  if (!target || typeof target.closest !== 'function') return;
+  if (target.closest('.paper, .paper-body, [contenteditable="true"]')) return;
+  if (target.closest('input, textarea, select')) return;
+  if (target.scrollHeight > target.clientHeight + 4 || target.scrollWidth > target.clientWidth + 4) return;
+  event.preventDefault();
+}, true);
 
 /* لون مخصص لترويسة الجدول */
 const tableColorCustom = $('#tableColorCustom');

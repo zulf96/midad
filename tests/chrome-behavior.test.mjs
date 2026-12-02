@@ -132,6 +132,23 @@ test('version badge is 1.2.8 not v3', () => {
   assert.equal(pkg.version, '1.2.8');
 });
 
+test('menus stay fast and keep the text selection', () => {
+  const css = readFileSync(root + 'styles/simple.css', 'utf8');
+  /* انتقالات أسرع من .16s */
+  assert.ok(css.includes('transition:transform .1s ease,opacity .1s ease,visibility .1s'));
+  assert.ok(!css.includes('.16s ease'));
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  /* النقر على أي واجهة لا يُسقط التحديد — ما عدا الكتابة والمدخلات وشريط التمرير */
+  assert.ok(app.includes("target.closest('.paper, .paper-body, [contenteditable=\"true\"]')"));
+  assert.ok(app.includes("target.closest('input, textarea, select')"));
+  assert.ok(app.includes('target.scrollHeight > target.clientHeight + 4'));
+  const handler = (app.match(/document\.addEventListener\('mousedown', event => \{[\s\S]*?\}, true\);/) || [''])[0];
+  assert.ok(handler.includes("closest('.paper"), 'global handler must skip the writing page');
+  assert.ok(handler.includes('event.preventDefault()'), 'global handler must prevent default');
+  /* النافذة لا تُغلق بعد اختيار اللون من الصندوق */
+  assert.ok(!app.includes("bindColorPicker($('#popColorInput'), () => (popoverMode === 'highlight' ? 'highlight' : 'text'), () => closeFormatPopover())"));
+});
+
 test('color box keeps selection and applies the last color', () => {
   const app = readFileSync(root + 'src/app.js', 'utf8');
   /* حوار نظام الألوان يُفقد التحديد — يجب التقاطه قبله وإعادته بعده */

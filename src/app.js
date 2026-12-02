@@ -4280,13 +4280,26 @@ function bindColorPicker(el, kind, onDone) {
   el.addEventListener('change', apply);
 }
 
-/* نافذة لون النص/التظليل */
-bindColorPicker($('#popColorInput'), () => (popoverMode === 'highlight' ? 'highlight' : 'text'), () => closeFormatPopover());
+/* نافذة لون النص/التظليل — لا نُغلقها بعد اختيار اللون حتى يتيح اختيار ألوان متعددة */
+bindColorPicker($('#popColorInput'), () => (popoverMode === 'highlight' ? 'highlight' : 'text'));
 /* شريط التنسيق العائم + الشريط السريع */
 bindColorPicker($('#fbTextColor'), 'text');
 bindColorPicker($('#fbHlColor'), 'highlight');
 bindColorPicker($('#qbTextColor'), 'text');
 bindColorPicker($('#qbHlColor'), 'highlight');
+
+/* ---------- حفظ تحديد النص ----------
+   النقر على أي عنصر واجهة لا يُسقط التحديد — ما عدا صفحة الكتابة والمدخلات
+   (المدخلات تحتاج تركيزاً عادياً، وحوار نظام اللون لا يعمل مع preventDefault).
+   عناصر قابلة للتمرير مستثناة حتى لا يتعطّل سحب شريط التمرير. */
+document.addEventListener('mousedown', event => {
+  const target = event.target;
+  if (!target || typeof target.closest !== 'function') return;
+  if (target.closest('.paper, .paper-body, [contenteditable="true"]')) return;
+  if (target.closest('input, textarea, select')) return;
+  if (target.scrollHeight > target.clientHeight + 4 || target.scrollWidth > target.clientWidth + 4) return;
+  event.preventDefault();
+}, true);
 
 /* لون مخصص لترويسة الجدول */
 const tableColorCustom = $('#tableColorCustom');
