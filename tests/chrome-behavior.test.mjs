@@ -132,6 +132,20 @@ test('version badge is 1.2.8 not v3', () => {
   assert.equal(pkg.version, '1.2.8');
 });
 
+test('color box keeps selection and applies the last color', () => {
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  /* حوار نظام الألوان يُفقد التحديد — يجب التقاطه قبله وإعادته بعده */
+  assert.ok(app.includes("el.addEventListener('pointerdown', capture)"));
+  assert.ok(app.includes("el.addEventListener('mousedown', capture)"));
+  assert.ok(app.includes("el.addEventListener('input', apply)"));
+  assert.ok(app.includes('sel.addRange(saved)'));
+  /* بدون إزالة اللون القديم تبقى الأصناف متداخلة ويبقى الأول سائداً */
+  assert.ok(app.includes('stripInlineProp(contents, prop)'));
+  assert.ok(app.includes('function stripInlineProp'));
+  assert.ok(app.includes('flattenEmptyInline(contents)'));
+  assert.ok(app.includes('stripPrefixClasses(contents, prefix)'));
+});
+
 test('every color tool has a color box', () => {
   const tpl = readFileSync(root + 'template.html', 'utf8');
   /* صناديق اختيار أي لون في كل أداة ألوان */

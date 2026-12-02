@@ -2527,6 +2527,42 @@ function removeClassPrefix(el, prefix) {
   });
 }
 
+/* إزالة أصناف بادئة معينة من كل العناصر داخل محتوى مستخرج.
+   تمنع تراكّب الألوان: بدونها يبقى اللون الأول سائداً داخل الأصناف المتداخلة. */
+function stripPrefixClasses(root, prefix) {
+  if (!root) return;
+  const list = [];
+  if (root.nodeType === 1) list.push(root);
+  if (root.querySelectorAll) list.push.apply(list, Array.from(root.querySelectorAll('*')));
+  list.forEach(node => removeClassPrefix(node, prefix));
+}
+
+/* إزالة خاصية أسلوب واحدة من كل العناصر داخل محتوى مستخرج —
+   تمنع تراكّب الألوان: بدونها يبقى اللون/التظليل الأول سائداً. */
+function stripInlineProp(root, prop) {
+  if (!root || !prop) return;
+  const list = [];
+  if (root.nodeType === 1) list.push(root);
+  if (root.querySelectorAll) list.push.apply(list, Array.from(root.querySelectorAll('*')));
+  list.forEach(node => {
+    if (node.style) node.style.removeProperty(prop);
+  });
+}
+
+/* إزالة أغلفة pf-inline التي صارت فارغة بعد إزالة خاصيتها — تمنع تراكمها مع كل تغيير لون */
+function flattenEmptyInline(root) {
+  if (!root || !root.querySelectorAll) return;
+  let guard = 0;
+  while (guard++ < 30) {
+    const empty = Array.from(root.querySelectorAll('span.pf-inline'))
+      .find(sp => !sp.style || sp.style.length === 0);
+    if (!empty) break;
+    const parent = empty.parentNode;
+    while (empty.firstChild) parent.insertBefore(empty.firstChild, empty);
+    empty.remove();
+  }
+}
+
 function applyBlockClass(className, prefix) {
   const body = ensureBodySelection();
   if (!body) { toast('ضع المؤشر داخل قسم أولًا.', 'error'); return; }
@@ -2595,7 +2631,10 @@ function applyInlineClass(className, prefix) {
     const wrapper = document.createElement('span');
     wrapper.className = className;
     try {
-      wrapper.appendChild(range.extractContents());
+      const contents = range.extractContents();
+      /* نظّف اللون السابق داخل التحديد قبل التفافه باللون الجديد */
+      stripPrefixClasses(contents, prefix);
+      wrapper.appendChild(contents);
       range.insertNode(wrapper);
       const nextRange = document.createRange();
       nextRange.selectNodeContents(wrapper);
@@ -4199,19 +4238,50 @@ function applyPickedColor(hex, kind) {
   return ok;
 }
 
-/* يربط صندوق لون بأداة: kind = 'text' | 'highlight' */
-function bindColorPicker(el, kind) {
+/* يلتقط التحديد قبل فتح حوار نظام الألوان ويعيده عند التطبيق:
+   الحوار يُفقد التحديد، وبدون إعادةه لا يُطبَّق اللون إطلاقاً.
+   kind: 'text' | 'highlight' أو دالة تُرجع أحدهما حسب وضع النافذة. */
+function bindColorPicker(el, kind, onDone) {
   if (!el) return;
-  el.addEventListener('change', () => applyPickedColor(el.value, kind));
+  const kindOf = typeof kind === 'function' ? kind : () => kind;
+  let saved = null;
+  let savedBody = null;
+  let pending = null;
+  const capture = () => {
+    pending = null;
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+    const body = bodyFromNode(range.commonAncestorContainer);
+    if (body && docCanvas.contains(body)) {
+      saved = range.cloneRange();
+      savedBody = body;
+    }
+  };
+  const restore = () => {
+    if (!saved || !savedBody || !docCanvas.contains(savedBody)) return;
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(saved);
+    lastRange = saved.cloneRange();
+    lastBody = savedBody;
+  };
+  const apply = () => {
+    if (pending === el.value) return;
+    pending = el.value;
+    if (saved) restore();
+    const ok = applyPickedColor(el.value, kindOf());
+    capture();
+    if (ok && onDone) onDone();
+  };
+  el.addEventListener('pointerdown', capture);
+  el.addEventListener('mousedown', capture);
+  el.addEventListener('input', apply);
+  el.addEventListener('change', apply);
 }
 
 /* نافذة لون النص/التظليل */
-const popColorInput = $('#popColorInput');
-if (popColorInput) {
-  popColorInput.addEventListener('change', () => {
-    if (applyPickedColor(popColorInput.value, popoverMode === 'highlight' ? 'highlight' : 'text')) closeFormatPopover();
-  });
-}
+bindColorPicker($('#popColorInput'), () => (popoverMode === 'highlight' ? 'highlight' : 'text'), () => closeFormatPopover());
 /* شريط التنسيق العائم + الشريط السريع */
 bindColorPicker($('#fbTextColor'), 'text');
 bindColorPicker($('#fbHlColor'), 'highlight');
@@ -4403,7 +4473,11 @@ function applyInlineStyle(prop, value) {
   span.className = 'pf-inline';
   span.style.setProperty(prop, value);
   try {
-    span.appendChild(range.extractContents());
+    const contents = range.extractContents();
+    /* أزل نفس الخاصية من داخل التحديد — وإلا بقي اللون الأول سائداً داخل المتداخل */
+    stripInlineProp(contents, prop);
+    flattenEmptyInline(contents);
+    span.appendChild(contents);
     range.insertNode(span);
   } catch (err) {
     return false;
