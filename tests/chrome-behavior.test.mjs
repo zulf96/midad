@@ -119,6 +119,18 @@ test('quick action targets exist in the page', () => {
   assert.ok(readFileSync(root + 'src/app.js', 'utf8').includes("kind === 'print'"));
 });
 
+test('color, highlight and border popovers are visible', () => {
+  const css = readFileSync(root + 'styles/simple.css', 'utf8');
+  const hideLine = css.slice(css.indexOf('.quick-bar,'), css.indexOf('\n', css.indexOf('.quick-bar,')));
+  /* فُرض display:none !important على .tb-popover فكانت النوافذ المنبثقة غير مرئية */
+  assert.ok(!hideLine.includes('.tb-popover'), 'tb-popover must not be force-hidden');
+  assert.ok(css.includes('.tb-popover{ z-index:800 !important; }'));
+  const tpl = readFileSync(root + 'template.html', 'utf8');
+  assert.match(tpl, /data-popover="text"/);
+  assert.match(tpl, /data-popover="highlight"/);
+  assert.match(tpl, /data-popover="border"/);
+});
+
 test('border tool passes body to getTargetBlocks', () => {
   const app = readFileSync(root + 'src/app.js', 'utf8');
   /* بدون وسيط كانت تُرجع [] فتعمل الحواف بلا نتيجة */

@@ -24,7 +24,9 @@ body[data-view="editor"] #libraryHeader{ display:none !important; }
 .doc-title-input{ width:210px; max-width:28vw; height:32px; padding:5px 10px; border:1px solid var(--ui-line); border-radius:7px; background:var(--ui); color:var(--ui-ink); font-size:13px; }
 .save-state span{ display:none; }
 
-.quick-bar,.tb-popover,.docked-tools,#dockedTools,.sidebar-overlay{ display:none !important; }
+.quick-bar,.docked-tools,#dockedTools,.sidebar-overlay{ display:none !important; }
+/* النوافذ المنبثقة (لون النص/التظليل/الحواف) تظهر فوق لوحة الأدوات */
+.tb-popover{ z-index:800 !important; }
 .editor-toolbar .tool-group{ width:100%; }
 .editor-toolbar .tool-group-trigger{ width:100%; min-height:34px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:var(--ui-ink); background:none; border:0; }
 .editor-toolbar .tool-group-trigger .tg-label{ font-size:9px; }
