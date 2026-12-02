@@ -33,17 +33,23 @@ test('tool panel has a visible scrollbar', () => {
   assert.ok(css.includes('.editor-toolbar::-webkit-scrollbar{ width:8px; }'));
 });
 
-test('tool sidebar shows all tools as a full panel', () => {
+test('tool and settings panels are header dropdowns', () => {
   const css = readFileSync(root + 'styles/simple.css', 'utf8');
-  assert.ok(css.includes('width:230px !important'));
-  assert.ok(css.includes('.editor-toolbar .tool-flyout{'));
-  assert.ok(css.includes('display:block !important; position:static !important'));
-  assert.ok(css.includes('padding-inline-start:0 !important'));
-  assert.ok(css.includes('body.tools-open .editor-toolbar{ transform:none; }'));
-  const js = readFileSync(root + 'src/ui/bars.js', 'utf8');
-  assert.ok(js.includes('toolsToggleBtn'));
-  const html = readFileSync(root + 'midad-app.html', 'utf8');
-  assert.ok(html.includes('width:230px !important'));
+  assert.ok(css.includes('top:var(--top1) !important'));
+  assert.ok(css.includes('width:min(340px,92vw) !important'));
+  assert.ok(css.includes('body.tools-open .editor-toolbar{ transform:none; opacity:1; visibility:visible; pointer-events:auto; }'));
+  assert.ok(css.includes('body.nav-open .editor-sidebar{ transform:none; opacity:1; visibility:visible; pointer-events:auto; }'));
+  assert.ok(css.includes('--chrome-top:44px'));
+  const js = readFileSync(root + 'src/ui/bars.js', 'utf8') + readFileSync(root + 'src/ui/settings.js', 'utf8');
+  assert.ok(js.includes("classList.remove('nav-open')"));
+  assert.ok(js.includes("classList.remove('tools-open')"));
+});
+
+test('export button is visible', () => {
+  const css = readFileSync(root + 'styles/simple.css', 'utf8');
+  const line = css.slice(css.indexOf('.app-header #findBtn'), css.indexOf('\n', css.indexOf('.app-header #findBtn')));
+  assert.ok(!line.includes('.export-wrap'));
+  assert.ok(readFileSync(root + 'src/app.js', 'utf8').includes('exportBtn.addEventListener'));
 });
 
 test('page centers responsively and zoom uses css variable', () => {
@@ -108,6 +114,23 @@ test('quick action targets exist in the page', () => {
     else if (sel.includes('data-cmd="')) assert.ok(tpl.includes('data-cmd="' + sel.split('"')[1] + '"'), 'missing ' + sel);
   }
   assert.ok(readFileSync(root + 'src/app.js', 'utf8').includes("kind === 'print'"));
+});
+
+test('every quick action has a working handler', () => {
+  const menus = readFileSync(root + 'src/ui/menus.js', 'utf8');
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  const handlers = {
+    '#newDocBtn': 'newDocBtn.addEventListener', '#importBtn': 'importBtn.addEventListener',
+    '[data-tool="save"]': 'dataset.tool', '#exportBtn': 'exportBtn.addEventListener',
+    '[data-tool="print"]': "kind === 'print'", '[data-cmd="undo"]': 'execCommand',
+    '[data-cmd="redo"]': 'execCommand', '#findBtn': 'openFind', '#rulerBtn': 'rulerBtn',
+    '#previewBtn': 'previewBtn', '#zoomOutBtn': 'zoomOutBtn.addEventListener',
+    '#zoomResetBtn': 'zoomResetBtn.addEventListener', '#zoomInBtn': 'zoomInBtn.addEventListener',
+    '#creditsBtn': 'creditsBtn'
+  };
+  const sels = [...menus.matchAll(/\['([^']*(?:#|data-)[^']*)',\s*'[^']+',/g)].map(m => m[1]);
+  assert.equal(sels.length, 14);
+  for (const sel of sels) assert.ok(handlers[sel] && app.includes(handlers[sel]), 'unwired: ' + sel);
 });
 
 test('zoom controls stay visible', () => {

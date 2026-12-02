@@ -17,7 +17,11 @@
     btn.setAttribute('aria-expanded', String(open));
   };
   btn.addEventListener('click', () => {
-    document.body.classList.toggle('nav-open');
+    const open = document.body.classList.toggle('nav-open');
+    if (open) {
+      document.body.classList.remove('tools-open');
+      document.querySelector('#toolsToggleBtn')?.setAttribute('aria-pressed', 'false');
+    }
     sync();
   });
   document.addEventListener('click', (event) => {
