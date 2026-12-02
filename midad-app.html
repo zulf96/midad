@@ -3669,7 +3669,7 @@ body.tools-open .editor-toolbar{ transform:none; }
 /* منطقة الورقة: تمرير أفقي فقط عند التكبير، وتوسيط تلقائي حسب حجم الشاشة */
 .canvas-wrap{ display:block !important; overflow-x:auto !important; }
 .canvas{ display:block !important; width:max-content !important; max-width:100% !important; margin-left:auto !important; margin-right:auto !important; }
-.paper{ width:calc(var(--page-w,794px) * var(--doc-zoom,1)) !important; margin-left:auto !important; margin-right:auto !important; box-shadow:0 8px 26px rgba(0,0,0,.1); }
+.paper{ width:var(--page-w,794px) !important; zoom:var(--doc-zoom,1); margin-left:auto !important; margin-right:auto !important; box-shadow:0 8px 26px rgba(0,0,0,.1); }
 body[data-zoom="1"] .paper{ width:min(var(--page-w,794px),100%) !important; }
 /* تكيف المساحات حسب عرض الشاشة */
 @media (max-width:900px){ .canvas-wrap{ padding-inline:12px !important; } }
@@ -3715,7 +3715,7 @@ body[data-view="library"] .format-bar,body[data-view="library"] .menu-strip{ dis
   body{ padding:0 !important; background:#fff !important; }
   .editor-main{ padding:0 !important; } .canvas-wrap{ padding:0 !important; background:#fff !important; }
   .canvas{ zoom:1 !important; width:100% !important; max-width:none !important; }
-  .paper{ box-shadow:none !important; margin:0 !important; width:100% !important; }
+  .paper{ box-shadow:none !important; margin:0 !important; width:100% !important; zoom:1 !important; }
 }
 
 /* هوية Organic: رمال وشوفان وطين ومغرة وطحلب — الواجهة فقط */

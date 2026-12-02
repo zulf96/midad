@@ -49,9 +49,8 @@ test('page centers responsively and zoom uses css variable', () => {
   assert.ok(css.includes('.view-editor{ display:block !important; max-width:none !important; margin:0 !important; min-height:0 !important; }'));
   assert.ok(css.includes('.canvas-wrap{ display:block !important; overflow-x:auto !important; }'));
   assert.ok(css.includes('.canvas{ display:block !important; width:max-content !important; max-width:100% !important; margin-left:auto !important; margin-right:auto !important; }'));
-  assert.ok(css.includes('width:calc(var(--page-w,794px) * var(--doc-zoom,1)) !important'));
-  assert.ok(css.includes('margin-left:auto !important; margin-right:auto !important; box-shadow'));
-  assert.ok(!css.includes('width:calc(var(--page-w,794px) * var(--doc-zoom,1)) !important; max-width:100%'));
+  assert.ok(css.includes('.paper{ width:var(--page-w,794px) !important; zoom:var(--doc-zoom,1); margin-left:auto !important; margin-right:auto !important; box-shadow'));
+  assert.ok(!css.includes('width:calc(var(--page-w,794px) * var(--doc-zoom,1))'));
   assert.ok(css.includes('body[data-zoom="1"] .paper{ width:min(var(--page-w,794px),100%) !important; }'));
   assert.ok(css.includes('@media (max-width:900px)'));
   assert.ok(css.includes('@media (min-width:1400px)'));
@@ -67,6 +66,7 @@ test('print hides all chrome', () => {
   assert.ok(block.includes('.menu-strip'));
   assert.ok(block.includes('.doc-stats-bar'));
   assert.ok(block.includes('.canvas{ zoom:1 !important'));
+  assert.ok(block.includes('zoom:1 !important; }'));
 });
 
 test('quick access bar floats', () => {
