@@ -119,6 +119,17 @@ test('quick action targets exist in the page', () => {
   assert.ok(readFileSync(root + 'src/app.js', 'utf8').includes("kind === 'print'"));
 });
 
+test('format bar shows active state and keeps selection', () => {
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  /* شريط التنسيق يشارك في تحديث الحالة */
+  assert.ok(app.includes("both('.tb-btn[data-cmd]')"));
+  assert.ok(app.includes("$$('#formatBar ' + sel.replace('.tb-btn', '')"));
+  /* لا يُسقط تحديداً سليماً داخل القسم */
+  assert.ok(app.includes('body.contains(sel.getRangeAt(0).commonAncestorContainer)) return body'));
+  const css = readFileSync(root + 'styles/simple.css', 'utf8');
+  assert.ok(css.includes('.format-bar button.is-active{'));
+});
+
 test('every called helper exists (no undefined functions)', () => {
   const app = readFileSync(root + 'src/app.js', 'utf8');
   assert.ok(/function renumberQuestionsHtml\(/.test(app), 'renumberQuestionsHtml must be defined');

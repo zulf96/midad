@@ -2255,6 +2255,8 @@ function currentBody() {
 function focusBodyFor(body) {
   if (!body) return null;
   const sel = window.getSelection();
+  /* التحديد داخل القسم الحالي سليم — لا نُسقطه بإعادة التركيز */
+  if (sel && sel.rangeCount && body.contains(sel.getRangeAt(0).commonAncestorContainer)) return body;
   if (document.activeElement !== body) {
     body.focus();
     if (lastRange && body.contains(lastRange.commonAncestorContainer)) {
@@ -2825,8 +2827,10 @@ function classSuffix(el, prefix) {
 
 function updateToolbarState() {
   if (document.body.dataset.view !== 'editor') return;
+  /* يُحدّث لوحة الأدوات وشريط التنسيق العائم معًا حتى يرى المستخدم الحالة الفعلية */
+  const both = (sel) => [...$$(sel, editorToolbar), ...$$('#formatBar ' + sel.replace('.tb-btn', ''))];
   const commands = ['bold', 'italic', 'underline', 'strikeThrough', 'insertUnorderedList', 'insertOrderedList', 'superscript', 'subscript'];
-  $$('.tb-btn[data-cmd]', editorToolbar).forEach(btn => {
+  both('.tb-btn[data-cmd]').forEach(btn => {
     if (!commands.includes(btn.dataset.cmd)) return;
     let active = false;
     try { active = document.queryCommandState(btn.dataset.cmd); } catch (err) { /* ignore */ }
@@ -2834,7 +2838,7 @@ function updateToolbarState() {
   });
   let block = '';
   try { block = String(document.queryCommandValue('formatBlock') || '').replace(/[<>]/g, '').toLowerCase(); } catch (err) { /* ignore */ }
-  $$('.tb-btn[data-block]', editorToolbar).forEach(btn => {
+  both('.tb-btn[data-block]').forEach(btn => {
     btn.classList.toggle('is-active', block === btn.dataset.block);
   });
 
@@ -2850,7 +2854,7 @@ function updateToolbarState() {
       else if (document.queryCommandState('justifyRight')) align = 'right';
     } catch (err) { /* ignore */ }
   }
-  $$('.tb-btn[data-align]', editorToolbar).forEach(btn => {
+  both('.tb-btn[data-align]').forEach(btn => {
     btn.classList.toggle('is-active', btn.dataset.align === align);
   });
 
