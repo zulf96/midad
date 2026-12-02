@@ -2023,6 +2023,24 @@ function renumberQuestions() {
   });
 }
 
+/* إعادة ترقيم الأسئلة داخل نصّ HTML لقسم (تُستخدم لأقسام خارج الشاشة) */
+function renumberQuestionsHtml(html) {
+  const parsed = new DOMParser().parseFromString('<div>' + (html || '') + '</div>', 'text/html');
+  const root = parsed.body.firstElementChild;
+  if (!root) return html || '';
+  let n = 0;
+  root.querySelectorAll('.qa-item').forEach(item => {
+    const qBadge = item.querySelector('.qa-q > .qa-badge');
+    if (qBadge) { qBadge.textContent = 'س' + toAr(++n); return; }
+    const p = item.querySelector('p');
+    const strong = p && p.querySelector('strong');
+    if (strong && (strong.textContent || '').trim().charAt(0) === 'س') {
+      strong.textContent = 'س' + toAr(++n);
+    }
+  });
+  return root.innerHTML;
+}
+
 /* ---------- الدفعة ٣٦: الحواشي والمراجع المتقاطعة ---------- */
 const referenceDialog = $('#referenceDialog');
 const refType = $('#refType');

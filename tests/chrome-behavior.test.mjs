@@ -119,6 +119,15 @@ test('quick action targets exist in the page', () => {
   assert.ok(readFileSync(root + 'src/app.js', 'utf8').includes("kind === 'print'"));
 });
 
+test('every called helper exists (no undefined functions)', () => {
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  assert.ok(/function renumberQuestionsHtml\(/.test(app), 'renumberQuestionsHtml must be defined');
+  assert.ok(app.includes('renumberQuestionsHtml(s.body)'), 'renumber tool must call it');
+  /* لا يُستدعى أي اسم غير معرّف من الدوال المفقودة الشائعة */
+  const called = [...app.matchAll(/\b(renumberQuestionsHtml|applyZoom|execFormat|printDoc|openFind|openPreview|handleTool)\(/g)].map(m => m[1]);
+  for (const name of new Set(called)) assert.ok(new RegExp('function ' + name + '\\(').test(app), name + ' undefined');
+});
+
 test('format bar reaches color and highlight commands', () => {
   const bars = readFileSync(root + 'src/ui/bars.js', 'utf8');
   assert.ok(bars.includes("rail.querySelector(sel) || document.querySelector('#quickBar ' + sel)"));
