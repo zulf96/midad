@@ -3669,7 +3669,7 @@ body.tools-open .editor-toolbar{ transform:none; }
 /* منطقة الورقة: تمرير أفقي فقط عند التكبير، وتوسيط تلقائي حسب حجم الشاشة */
 .canvas-wrap{ display:block !important; overflow-x:auto !important; }
 .canvas{ display:block !important; width:max-content !important; max-width:100% !important; margin-left:auto !important; margin-right:auto !important; }
-.paper{ width:calc(var(--page-w,794px) * var(--doc-zoom,1)) !important; margin-left:auto !important; margin-right:auto !important; box-shadow:0 8px 26px rgba(0,0,0,.1); }
+.paper{ width:var(--page-w,794px) !important; zoom:var(--doc-zoom,1); margin-left:auto !important; margin-right:auto !important; box-shadow:0 8px 26px rgba(0,0,0,.1); }
 body[data-zoom="1"] .paper{ width:min(var(--page-w,794px),100%) !important; }
 /* تكيف المساحات حسب عرض الشاشة */
 @media (max-width:900px){ .canvas-wrap{ padding-inline:12px !important; } }
@@ -3715,7 +3715,7 @@ body[data-view="library"] .format-bar,body[data-view="library"] .menu-strip{ dis
   body{ padding:0 !important; background:#fff !important; }
   .editor-main{ padding:0 !important; } .canvas-wrap{ padding:0 !important; background:#fff !important; }
   .canvas{ zoom:1 !important; width:100% !important; max-width:none !important; }
-  .paper{ box-shadow:none !important; margin:0 !important; width:100% !important; }
+  .paper{ box-shadow:none !important; margin:0 !important; width:100% !important; zoom:1 !important; }
 }
 
 /* هوية Organic: رمال وشوفان وطين ومغرة وطحلب — الواجهة فقط */
@@ -16789,24 +16789,28 @@ function createStatsScheduler(onUpdate, delay = 180) {
       ['#creditsBtn', 'عن مِداد', 'i-help']
     ]]
   ];
+  /* نخزّن المحددات في مصفوفة JS بدل إدراجها داخل خاصية HTML — علامات التنصيص تكسر السمة */
+  const targets = [];
+  const buttonHtml = ([sel, label, icon, glyph]) => {
+    const index = targets.push(sel) - 1;
+    return '<button type="button" class="qa-btn" data-qa-index="' + index + '" title="' + label + '">' +
+      (glyph ? '<span class="qa-glyph" aria-hidden="true">' + glyph + '</span>' :
+        '<svg aria-hidden="true"><use href="#' + icon + '"/></svg>') +
+      '<span>' + label + '</span></button>';
+  };
   const box = document.createElement('div');
   box.className = 'quick-actions';
   box.setAttribute('role', 'group');
   box.setAttribute('aria-label', 'أوامر المستند');
   box.innerHTML = groups.map(([title, items]) =>
     '<div class="qa-group"><p class="qa-title">' + title + '</p><div class="qa-grid">' +
-    items.map(([sel, label, icon, glyph]) =>
-      '<button type="button" class="qa-btn" data-qa-target="' + sel + '" title="' + label + '">' +
-        (glyph ? '<span class="qa-glyph" aria-hidden="true">' + glyph + '</span>' :
-          '<svg aria-hidden="true"><use href="#' + icon + '"/></svg>') +
-        '<span>' + label + '</span></button>'
-    ).join('') + '</div></div>'
+    items.map(buttonHtml).join('') + '</div></div>'
   ).join('');
   rail.prepend(box);
   box.addEventListener('click', (event) => {
-    const b = event.target.closest('[data-qa-target]');
+    const b = event.target.closest('[data-qa-index]');
     if (!b) return;
-    const target = document.querySelector(b.dataset.qaTarget);
+    const target = document.querySelector(targets[Number(b.dataset.qaIndex)]);
     if (target) target.click();
   });
 })();

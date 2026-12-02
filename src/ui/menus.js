@@ -28,24 +28,28 @@
       ['#creditsBtn', 'عن مِداد', 'i-help']
     ]]
   ];
+  /* نخزّن المحددات في مصفوفة JS بدل إدراجها داخل خاصية HTML — علامات التنصيص تكسر السمة */
+  const targets = [];
+  const buttonHtml = ([sel, label, icon, glyph]) => {
+    const index = targets.push(sel) - 1;
+    return '<button type="button" class="qa-btn" data-qa-index="' + index + '" title="' + label + '">' +
+      (glyph ? '<span class="qa-glyph" aria-hidden="true">' + glyph + '</span>' :
+        '<svg aria-hidden="true"><use href="#' + icon + '"/></svg>') +
+      '<span>' + label + '</span></button>';
+  };
   const box = document.createElement('div');
   box.className = 'quick-actions';
   box.setAttribute('role', 'group');
   box.setAttribute('aria-label', 'أوامر المستند');
   box.innerHTML = groups.map(([title, items]) =>
     '<div class="qa-group"><p class="qa-title">' + title + '</p><div class="qa-grid">' +
-    items.map(([sel, label, icon, glyph]) =>
-      '<button type="button" class="qa-btn" data-qa-target="' + sel + '" title="' + label + '">' +
-        (glyph ? '<span class="qa-glyph" aria-hidden="true">' + glyph + '</span>' :
-          '<svg aria-hidden="true"><use href="#' + icon + '"/></svg>') +
-        '<span>' + label + '</span></button>'
-    ).join('') + '</div></div>'
+    items.map(buttonHtml).join('') + '</div></div>'
   ).join('');
   rail.prepend(box);
   box.addEventListener('click', (event) => {
-    const b = event.target.closest('[data-qa-target]');
+    const b = event.target.closest('[data-qa-index]');
     if (!b) return;
-    const target = document.querySelector(b.dataset.qaTarget);
+    const target = document.querySelector(targets[Number(b.dataset.qaIndex)]);
     if (target) target.click();
   });
 })();

@@ -16,7 +16,9 @@ test('top menu strip removed and quick actions present', () => {
   assert.ok(html.includes("getElementById('menuLegacy')"));
   assert.ok(html.includes("className = 'quick-actions'"));
   assert.ok(html.includes('qa-group'));
-  assert.ok(html.includes('data-qa-target'));
+  assert.ok(html.includes('data-qa-index'));
+  assert.ok(!html.includes('data-qa-target="'));
+  assert.ok(html.includes('const targets = []'));
 });
 
 test('format bar and tool groups present', () => {
@@ -93,6 +95,19 @@ test('no AI-looking icons remain', () => {
   assert.ok(tpl.includes('id="i-proof"'));
   const app = readFileSync(root + 'src/app.js', 'utf8');
   assert.ok(!app.includes('i-sparkle'));
+});
+
+test('quick action targets exist in the page', () => {
+  const menus = readFileSync(root + 'src/ui/menus.js', 'utf8');
+  const tpl = readFileSync(root + 'template.html', 'utf8');
+  const selectors = [...menus.matchAll(/\['([^']*(?:#|data-)[^']*)',\s*'[^']+',/g)].map(m => m[1]);
+  assert.ok(selectors.length >= 10);
+  for (const sel of selectors) {
+    if (sel.startsWith('#')) assert.ok(tpl.includes('id="' + sel.slice(1) + '"'), 'missing ' + sel);
+    else if (sel.includes('data-tool="')) assert.ok(tpl.includes('data-tool="' + sel.split('"')[1] + '"'), 'missing ' + sel);
+    else if (sel.includes('data-cmd="')) assert.ok(tpl.includes('data-cmd="' + sel.split('"')[1] + '"'), 'missing ' + sel);
+  }
+  assert.ok(readFileSync(root + 'src/app.js', 'utf8').includes("kind === 'print'"));
 });
 
 test('zoom controls stay visible', () => {

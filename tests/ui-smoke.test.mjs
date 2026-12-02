@@ -26,5 +26,5 @@ test('tool flyouts are not hidden globally', () => {
 test('menus and toolbar have delegated click handlers', () => {
   const js = readFileSync(root + 'src/ui/menus.js', 'utf8') + readFileSync(root + 'src/ui/bars.js', 'utf8');
   assert.ok(js.includes('initQuickActions') && js.includes('initFormatBar'));
-  assert.ok(js.includes('data-qa-target') || js.includes('dataset.qaTarget'));
+  assert.ok(js.includes('data-qa-index') || js.includes('dataset.qaIndex'));
 });
