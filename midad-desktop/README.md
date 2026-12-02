@@ -234,8 +234,10 @@ sudo apt install ./release-arm64/Midad-Studio-1.2.7-arm64.deb
 
 ## تحديث التطبيق بعد تعديل midad-app.html
 
+لا حاجة لأي نسخ — البرنامج يقرأ `midad-app.html` من جذر المشروع مباشرة:
+
 ```bash
-cp midad-app.html midad-desktop/app/index.html
+node build.mjs
 ```
 
 ## إعادة توليد الأيقونة (اختياري)

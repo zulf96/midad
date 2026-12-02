@@ -65,6 +65,7 @@ jobs:
 
       - name: Create Capacitor project and sync web assets
         run: |
+          mkdir -p web && cp midad-app.html web/index.html
           mkdir -p mobile
           cd mobile
           npm init -y
@@ -73,7 +74,7 @@ jobs:
           {
             "appId": "app.midad.studio",
             "appName": "Midad Studio",
-            "webDir": "../midad-desktop/app",
+            "webDir": "../web",
             "server": { "androidScheme": "https" }
           }
           EOF
