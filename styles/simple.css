@@ -3,7 +3,7 @@
 body[data-night="on"]{ --ui:#26221c; --ui-line:#41392f; --ui-ink:#efe4d2; --ui-accent:#e0a070; --paste:#211d18; }
 
 .app-header{
-  position:fixed !important; inset:0 0 auto 0 !important; height:var(--top1) !important; z-index:300;
+  position:fixed !important; inset:0 0 auto 0 !important; height:var(--top1) !important; z-index:700 !important;
   display:flex !important; align-items:center; gap:10px; padding:0 18px; margin:0 !important;
   background:var(--ui) !important; border-bottom:1px solid var(--ui-line) !important; box-shadow:none !important;
 }

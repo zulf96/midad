@@ -49,6 +49,8 @@
   box.addEventListener('click', (event) => {
     const b = event.target.closest('[data-qa-index]');
     if (!b) return;
+    /* منع مستمع document من إغلاق القائمة التي يفتحها الزر الهدف (مثل التصدير) */
+    event.stopPropagation();
     const target = document.querySelector(targets[Number(b.dataset.qaIndex)]);
     if (target) target.click();
   });

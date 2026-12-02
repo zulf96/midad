@@ -45,11 +45,14 @@ test('tool and settings panels are header dropdowns', () => {
   assert.ok(js.includes("classList.remove('tools-open')"));
 });
 
-test('export button is visible', () => {
+test('export menu opens and stays above dropdowns', () => {
   const css = readFileSync(root + 'styles/simple.css', 'utf8');
   const line = css.slice(css.indexOf('.app-header #findBtn'), css.indexOf('\n', css.indexOf('.app-header #findBtn')));
   assert.ok(!line.includes('.export-wrap'));
+  assert.ok(css.includes('z-index:700 !important'));
   assert.ok(readFileSync(root + 'src/app.js', 'utf8').includes('exportBtn.addEventListener'));
+  const menus = readFileSync(root + 'src/ui/menus.js', 'utf8');
+  assert.ok(menus.includes('event.stopPropagation();'));
 });
 
 test('page centers responsively and zoom uses css variable', () => {
