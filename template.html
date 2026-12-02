@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>مِداد — استوديو تأليف الملازم والكتب الدراسية</title>
+<meta name="description" content="مِداد: تطبيق عربي يعمل في المتصفح لتأليف الملازم والكتب الدراسية، مع حفظ تلقائي وتصدير PDF بمقاس A4." />
+<meta name="theme-color" content="#16283d" />
+<meta name="color-scheme" content="light dark" />
+<style id="pageSizePrint">@page{ size:A4 portrait; margin:0; }</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2316283d'/%3E%3Cpath d='M20 46V18h6l8 14 8-14h6v28h-6V28l-8 13-8-13v18z' fill='%23f7f4ed'/%3E%3Ccircle cx='48' cy='48' r='7' fill='%23ff6e40'/%3E%3C/svg%3E" />
+<style id="appStyles"></style>
+</head>
+<body data-view="library" data-ui="adobe" data-night="off">
+<script>try{document.body.dataset.night=localStorage.getItem('midad.uiNight')==='on'?'on':'off';document.documentElement.style.colorScheme=document.body.dataset.night==='on'?'dark':'light';}catch(err){document.body.dataset.night='off';}</script>
+
+<!-- أيقونات -->
+<!-- أيقونات من مشروع Lucide (ترخيص MIT) — مدمجة محلياً بلا CDN -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-midad" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="#16283d"/>
+    <path d="M20 46V18h6l8 14 8-14h6v28h-6V28l-8 13-8-13v18z" fill="#f7f4ed"/>
+    <circle cx="48" cy="48" r="7" fill="#C66B3D"/>
+  </symbol>
+
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" />
+  <path d="M12 5v14" /></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" /></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16" />
+  <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+  <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+  <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" /></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12" />
+  <path d="m17 8-5-5-5 5" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+  <circle cx="12" cy="12" r="3" /></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+  <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+  <rect x="6" y="14" width="12" height="8" rx="1" /></symbol>
+  <symbol id="i-docx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" /></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" />
+  <path d="m6 6 12 12" /></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6" />
+  <path d="M14 11v6" />
+  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+  <path d="M3 6h18" />
+  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+  <path d="m15 5 4 4" /></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16" />
+  <path d="M4 12h16" />
+  <path d="M4 19h16" /></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7" />
+  <path d="M12 19V5" /></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14" />
+  <path d="m19 12-7 7-7-7" /></symbol>
+  <symbol id="i-bold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16" />
+  <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" />
+  <path d="M9 20h6" /></symbol>
+  <symbol id="i-italic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" x2="10" y1="4" y2="4" />
+  <line x1="14" x2="5" y1="20" y2="20" />
+  <line x1="15" x2="9" y1="4" y2="20" /></symbol>
+  <symbol id="i-underline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v6a6 6 0 0 0 12 0V4" />
+  <line x1="4" x2="20" y1="20" y2="20" /></symbol>
+  <symbol id="i-strike" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4H9a3 3 0 0 0-2.83 4" />
+  <path d="M14 12a4 4 0 0 1 0 8H6" />
+  <line x1="4" x2="20" y1="12" y2="12" /></symbol>
+  <symbol id="i-h3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h8" />
+  <path d="M4 18V6" />
+  <path d="M12 18V6" />
+  <path d="M17.5 10.5c1.7-1 3.5 0 3.5 1.5a2 2 0 0 1-2 2" />
+  <path d="M17 17.5c2 1.5 4 .3 4-1.5a2 2 0 0 0-2-2" /></symbol>
+  <symbol id="i-paragraph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4v16" />
+  <path d="M17 4v16" />
+  <path d="M19 4H9.5a4.5 4.5 0 0 0 0 9H13" /></symbol>
+  <symbol id="i-list-ul" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01" />
+  <path d="M3 12h.01" />
+  <path d="M3 19h.01" />
+  <path d="M8 5h13" />
+  <path d="M8 12h13" />
+  <path d="M8 19h13" /></symbol>
+  <symbol id="i-list-ol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5h10" />
+  <path d="M11 12h10" />
+  <path d="M11 19h10" />
+  <path d="M4 4h1v5" />
+  <path d="M4 9h2" />
+  <path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02" /></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5H3" />
+  <path d="M21 12H8" />
+  <path d="M21 19H8" />
+  <path d="M3 12v7" /></symbol>
+  <symbol id="i-sigma" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2" /></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" />
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M3 9h18" />
+  <path d="M3 15h18" /></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="M12 16v-4" />
+  <path d="M12 8h.01" /></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5" />
+  <path d="M12 17h.01" /></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5" />
+  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5" />
+  <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13" /></symbol>
+  <symbol id="i-clear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21" />
+  <path d="m5.082 11.09 8.828 8.828" /></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M3 9h18" />
+  <path d="M3 15h18" />
+  <path d="M9 3v18" />
+  <path d="M15 3v18" /></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" />
+  <path d="M12 6v6l4 2" /></symbol>
+  <symbol id="i-words" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /></symbol>
+  <symbol id="i-proof" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" />
+  <path d="m8 12 3 3 5-6" /></symbol>
+  <symbol id="i-align-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="6" height="16" x="4" y="2" rx="2" />
+  <rect width="6" height="9" x="14" y="9" rx="2" />
+  <path d="M22 22H2" /></symbol>
+  <symbol id="i-align-center" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20" />
+  <path d="M10 16v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4" />
+  <path d="M10 8V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v4" />
+  <path d="M20 16v1a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-1" />
+  <path d="M14 8V7c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2v1" /></symbol>
+  <symbol id="i-align-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="6" height="16" x="4" y="6" rx="2" />
+  <rect width="6" height="9" x="14" y="6" rx="2" />
+  <path d="M22 2H2" /></symbol>
+  <symbol id="i-align-justify" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18" />
+  <path d="M3 12h18" />
+  <path d="M3 19h18" /></symbol>
+  <symbol id="i-indent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 17 5-5-5-5" />
+  <path d="m13 17 5-5-5-5" /></symbol>
+  <symbol id="i-outdent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17-5-5 5-5" />
+  <path d="m18 17-5-5 5-5" /></symbol>
+  <symbol id="i-rtl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8L22 12L18 16" />
+  <path d="M2 12H22" /></symbol>
+  <symbol id="i-ltr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8L2 12L6 16" />
+  <path d="M2 12H22" /></symbol>
+  <symbol id="i-superscript" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 19 8-8" />
+  <path d="m12 19-8-8" />
+  <path d="M20 12h-4c0-1.5.442-2 1.5-2.5S20 8.334 20 7.002c0-.472-.17-.93-.484-1.29a2.105 2.105 0 0 0-2.617-.436c-.42.239-.738.614-.899 1.06" /></symbol>
+  <symbol id="i-subscript" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 5 8 8" />
+  <path d="m12 5-8 8" />
+  <path d="M20 19h-4c0-1.5.44-2 1.5-2.5S20 15.33 20 14c0-.47-.17-.93-.48-1.29a2.11 2.11 0 0 0-2.62-.44c-.42.24-.74.62-.9 1.07" /></symbol>
+  <symbol id="i-color" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" />
+  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+  <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+  <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+  <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+  <symbol id="i-highlight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3" />
+  <path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" /></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+  <circle cx="9" cy="9" r="2" />
+  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol>
+  <symbol id="i-shapes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z" />
+  <rect x="3" y="14" width="7" height="7" rx="1" />
+  <circle cx="17.5" cy="17.5" r="3.5" /></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20" />
+  <path d="m15 19-3 3-3-3" />
+  <path d="m19 9 3 3-3 3" />
+  <path d="M2 12h20" />
+  <path d="m5 9-3 3 3 3" />
+  <path d="m9 5 3-3 3 3" /></symbol>
+  <symbol id="i-page" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M9 15h6" />
+  <path d="M12 18v-6" /></symbol>
+  <symbol id="i-frame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="6" y2="6" />
+  <line x1="22" x2="2" y1="18" y2="18" />
+  <line x1="6" x2="6" y1="2" y2="22" />
+  <line x1="18" x2="18" y1="2" y2="22" /></symbol>
+  <symbol id="i-line-height" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5" />
+  <path d="m7 9 5-5 5 5" /></symbol>
+  <symbol id="i-font-size" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 16 2.536-7.328a1.02 1.02 1 0 1 1.928 0L22 16" />
+  <path d="M15.697 14h5.606" />
+  <path d="m2 16 4.039-9.69a.5.5 0 0 1 .923 0L11 16" />
+  <path d="M3.304 13h6.392" /></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" /></symbol>
+  <symbol id="i-tashkeel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6" />
+  <path d="m4 14 6-6 2-3" />
+  <path d="M2 5h12" />
+  <path d="M7 2h1" />
+  <path d="m22 22-5-10-5 10" />
+  <path d="M14 18h6" /></symbol>
+  <symbol id="i-bidi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4" />
+  <path d="M4 7h16" />
+  <path d="m16 21 4-4-4-4" />
+  <path d="M20 17H4" /></symbol>
+  <symbol id="i-numstyle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9" />
+  <line x1="4" x2="20" y1="15" y2="15" />
+  <line x1="10" x2="8" y1="3" y2="21" />
+  <line x1="16" x2="14" y1="3" y2="21" /></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" />
+  <path d="m14.5 12.5 2-2" />
+  <path d="m11.5 9.5 2-2" />
+  <path d="m8.5 6.5 2-2" />
+  <path d="m17.5 15.5 2-2" /></symbol>
+<symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5" />
+  <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" /></symbol><symbol id="i-layout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M12 3v18" /></symbol><symbol id="i-rows-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M21 9H3" />
+  <path d="M21 15H3" /></symbol><symbol id="i-columns-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M9 3v18" />
+  <path d="M15 3v18" /></symbol><symbol id="i-scissors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3" />
+  <path d="M8.12 8.12 12 12" />
+  <path d="M20 4 8.12 15.88" />
+  <circle cx="6" cy="18" r="3" />
+  <path d="M14.8 14.8 20 20" /></symbol><symbol id="i-combine" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1" />
+  <path d="M19 3a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1" />
+  <path d="m7 15 3 3" />
+  <path d="m7 21 3-3H5a2 2 0 0 1-2-2v-2" />
+  <rect x="14" y="14" width="7" height="7" rx="1" />
+  <rect x="3" y="3" width="7" height="7" rx="1" /></symbol><symbol id="i-calculator" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2" />
+  <line x1="8" x2="16" y1="6" y2="6" />
+  <line x1="16" x2="16" y1="14" y2="18" />
+  <path d="M16 10h.01" />
+  <path d="M12 10h.01" />
+  <path d="M8 10h.01" />
+  <path d="M12 14h.01" />
+  <path d="M8 14h.01" />
+  <path d="M12 18h.01" />
+  <path d="M8 18h.01" /></symbol><symbol id="i-equal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" x2="19" y1="9" y2="9" />
+  <line x1="5" x2="19" y1="15" y2="15" /></symbol><symbol id="i-ellipsis" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1" />
+  <circle cx="19" cy="12" r="1" />
+  <circle cx="5" cy="12" r="1" /></symbol><symbol id="i-arrow-down-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 16 4 4 4-4" />
+  <path d="M7 20V4" />
+  <path d="m21 8-4-4-4 4" />
+  <path d="M17 4v16" /></symbol></svg>
+
+<!-- ترويسة المكتبة -->
+<header class="app-header" id="libraryHeader" aria-label="ترويسة المكتبة">
+  <div class="header-inner">
+    <a class="brand" href="#" id="libBrand" aria-label="مِداد — المكتبة">
+      <span class="brand-mark" aria-hidden="true"><svg><use href="#i-midad"/></svg></span>
+      <span class="brand-copy">
+        <span class="brand-name">مِداد</span>
+        <span class="brand-sub">استوديو التأليف الأكاديمي</span>
+      </span>
+    </a>
+    <div class="header-spacer"></div>
+    <div class="header-actions">
+      <button class="icon-btn night-toggle" id="nightModeBtn" type="button" aria-pressed="false" aria-label="الوضع الليلي للواجهة" title="الوضع الليلي للواجهة (القوائم فقط)">
+        <svg aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn" id="creditsBtn" type="button" aria-label="عن مِداد وحقوق المبرمج" title="عن مِداد وحقوق المبرمج">
+        <svg aria-hidden="true"><use href="#i-help"/></svg>
+      </button>
+      <div class="divider-v" aria-hidden="true"></div>
+      <button class="btn btn-ghost" id="importBtn" type="button" title="استيراد نسخة احتياطية">
+        <svg aria-hidden="true"><use href="#i-upload"/></svg>
+        <span class="btn-text">استيراد</span>
+      </button>
+      <button class="btn btn-primary" id="newDocBtn" type="button">
+        <svg aria-hidden="true"><use href="#i-plus"/></svg>
+        <span class="btn-text">مشروع جديد</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="menu-strip" id="menuLegacy" aria-label="القوائم" hidden>
+  <div class="menu-group">
+    <button class="menu-btn" type="button" data-menu="file" aria-expanded="false">ملف</button>
+    <div class="menu-pop" data-pop="file">
+      <button type="button" data-target="#newDocBtn">مستند جديد</button>
+      <button type="button" data-target="#importBtn">استيراد نسخة احتياطية</button>
+      <button type="button" data-target="[data-tool='save']">حفظ الآن</button>
+      <button type="button" data-target="#exportBtn">تصدير</button>
+      <button type="button" data-target="[data-tool='print']">طباعة / PDF</button>
+    </div>
+  </div>
+  <div class="menu-group">
+    <button class="menu-btn" type="button" data-menu="edit" aria-expanded="false">تحرير</button>
+    <div class="menu-pop" data-pop="edit">
+      <button type="button" data-target="[data-cmd='undo']">تراجع</button>
+      <button type="button" data-target="[data-cmd='redo']">إعادة</button>
+      <button type="button" data-target="#findBtn">بحث واستبدال</button>
+      <button type="button" data-target="[data-cmd='removeFormat']">إزالة التنسيق</button>
+    </div>
+  </div>
+  <div class="menu-group">
+    <button class="menu-btn" type="button" data-menu="format" aria-expanded="false">تنسيق</button>
+    <div class="menu-pop" data-pop="format">
+      <button type="button" data-target="[data-cmd='bold']">عريض</button>
+      <button type="button" data-target="[data-cmd='italic']">مائل</button>
+      <button type="button" data-target="[data-cmd='underline']">تسطير</button>
+      <button type="button" data-target="[data-tc='tc-coral']">لون النص</button>
+    </div>
+  </div>
+  <div class="menu-group">
+    <button class="menu-btn" type="button" data-menu="insert" aria-expanded="false">إدراج</button>
+    <div class="menu-pop" data-pop="insert">
+      <button type="button" data-target="#addSectionBtn">قسم جديد</button>
+      <button type="button" data-target="#addBlankPageBtn">صفحة فارغة</button>
+      <button type="button" data-target="[data-review='comment']">تعليق</button>
+    </div>
+  </div>
+  <div class="menu-group">
+    <button class="menu-btn" type="button" data-menu="view" aria-expanded="false">عرض</button>
+    <div class="menu-pop" data-pop="view">
+      <button type="button" data-target="#sidebarToggle">لوحة المستند</button>
+      <button type="button" data-target="#rulerBtn">المسطرة</button>
+      <button type="button" data-target="#previewBtn">معاينة</button>
+      <button type="button" data-target="#zoomInBtn">تكبير الصفحة</button>
+    </div>
+  </div>
+  <div class="menu-group">
+    <button class="menu-btn" type="button" data-menu="help" aria-expanded="false">مساعدة</button>
+    <div class="menu-pop" data-pop="help">
+      <button type="button" data-target="#creditsBtn">عن مِداد</button>
+    </div>
+  </div>
+</nav>
+<script>document.getElementById('menuLegacy')?.remove();</script>
+
+<!-- ترويسة المحرر -->
+<header class="app-header" id="editorHeader" aria-label="ترويسة المحرر">
+  <div class="header-inner">
+    <button class="icon-btn" id="backBtn" type="button" title="العودة إلى المكتبة" aria-label="العودة إلى المكتبة">
+      <svg aria-hidden="true"><use href="#i-chevron-right"/></svg>
+    </button>
+    <a class="brand" href="#" id="editorBrand" aria-label="مِداد">
+      <span class="brand-mark" aria-hidden="true"><svg><use href="#i-midad"/></svg></span>
+      <span class="brand-copy">
+        <span class="brand-name">مِداد</span>
+        <span class="brand-sub">استوديو التأليف</span>
+      </span>
+    </a>
+    <div class="divider-v" aria-hidden="true"></div>
+    <input class="doc-title-input" id="docTitleInput" type="text" maxlength="120" placeholder="عنوان المستند" aria-label="عنوان المستند" />
+    <span class="save-state" id="saveState" data-state="saved" title="حالة الحفظ">
+      <i aria-hidden="true"></i><span>محفوظ</span>
+    </span>
+    <div class="header-spacer"></div>
+    <div class="header-actions">
+      <button class="icon-btn find-trigger" id="findBtn" type="button" aria-label="بحث داخل المستند" title="بحث داخل المستند (Ctrl+F)">
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+      <button class="icon-btn sidebar-toggle" id="sidebarToggle" type="button" aria-label="فتح لوحة المستند" aria-expanded="false" aria-controls="editorSidebar">
+        <svg aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+      <div class="zoom-group" id="zoomGroup" role="group" aria-label="تكبير الصفحة وتصغيرها">
+        <button class="zoom-btn" id="zoomOutBtn" type="button" title="تصغير" aria-label="تصغير الصفحة">−</button>
+        <button class="zoom-label" id="zoomResetBtn" type="button" title="إعادة الحجم الأصلي (١٠٠٪)">١٠٠٪</button>
+        <button class="zoom-btn" id="zoomInBtn" type="button" title="تكبير" aria-label="تكبير الصفحة">+</button>
+      </div>
+      <button class="btn btn-ghost" id="previewBtn" type="button" title="معاينة المستند">
+        <svg aria-hidden="true"><use href="#i-eye"/></svg>
+        <span class="btn-text">معاينة</span>
+      </button>
+      <div class="export-wrap">
+        <button class="btn btn-ghost" id="exportBtn" type="button" aria-haspopup="menu" aria-expanded="false" title="تصدير">
+          <svg aria-hidden="true"><use href="#i-download"/></svg>
+          <span class="btn-text">تصدير</span>
+          <svg aria-hidden="true" style="width:12px;height:12px"><use href="#i-chevron-down"/></svg>
+        </button>
+        <div class="export-menu" id="exportMenu" role="menu" hidden>
+          <button type="button" role="menuitem" id="exportPdfBtn">
+            <svg aria-hidden="true"><use href="#i-printer"/></svg> حفظ PDF
+          </button>
+          <button type="button" role="menuitem" id="exportHtmlBtn">
+            <svg aria-hidden="true"><use href="#i-book"/></svg> ملف HTML مستقل
+          </button>
+          <button type="button" role="menuitem" id="exportDocxBtn">
+            <svg aria-hidden="true"><use href="#i-docx"/></svg> ملف Word (DOCX)
+          </button>
+          <button type="button" role="menuitem" id="exportJsonBtn">
+            <svg aria-hidden="true"><use href="#i-download"/></svg> نسخة احتياطية JSON
+          </button>
+          <button type="button" role="menuitem" id="exportBackupBtn">
+            <svg aria-hidden="true"><use href="#i-download"/></svg> نسخة كاملة — كل المشاريع والأغلفة
+          </button>
+          <div class="menu-sep" role="separator"></div>
+          <button type="button" role="menuitem" id="importDocxBtn">
+            <svg aria-hidden="true"><use href="#i-docx"/></svg> استيراد ملف Word
+          </button>
+          <button type="button" role="menuitem" id="importJsonBtn">
+            <svg aria-hidden="true"><use href="#i-upload"/></svg> استيراد نسخة
+          </button>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="printBtn" type="button">
+        <svg aria-hidden="true"><use href="#i-printer"/></svg>
+        <span class="btn-text">طباعة / PDF</span>
+      </button>
+      <div class="divider-v" aria-hidden="true"></div>
+      <button class="icon-btn night-toggle" id="nightModeBtnEditor" type="button" aria-pressed="false" aria-label="الوضع الليلي للواجهة" title="الوضع الليلي للواجهة (القوائم فقط)">
+        <svg aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn" id="creditsBtnEditor" type="button" aria-label="عن مِداد وحقوق المبرمج" title="عن مِداد وحقوق المبرمج">
+        <svg aria-hidden="true"><use href="#i-help"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================
+     مكتبة المستندات
+     ============================================================ -->
+<main class="view-library" id="libraryView" aria-label="مكتبة المستندات">
+  <section class="lib-hero">
+    <div class="lib-hero-copy">
+      <span class="lib-kicker"><i aria-hidden="true"></i> يعمل دون اتصال · حفظ تلقائي</span>
+      <h1>حوّل أفكارك إلى ملازم دراسية مصمّمة بعناية</h1>
+      <p>مِداد استوديو عربي لتأليف الملازم والكتب الدراسية: اكتب، نسّق، أضف المعادلات والجداول، ثم صدّر ملفًا جاهزًا للطباعة بمقاس A4.</p>
+    </div>
+    <div class="lib-hero-stats" role="group" aria-label="إحصاءات المكتبة">
+      <div class="lib-stat"><b id="heroDocs">0</b><span>مستند</span></div>
+      <div class="lib-stat"><b id="heroSections">0</b><span>قسمًا</span></div>
+      <div class="lib-stat"><b id="heroWords">0</b><span>كلمة</span></div>
+    </div>
+  </section>
+
+  <section class="templates-block" aria-labelledby="templatesTitle">
+    <div class="block-head">
+      <div>
+        <h2 id="templatesTitle">ابدأ من قالب</h2>
+        <p>قوالب جاهزة تمنحك هيكلًا واضحًا من أول سطر.</p>
+      </div>
+      <button class="link-btn" type="button" data-open-new="blank">
+        من صفحة فارغة
+        <svg aria-hidden="true"><use href="#i-chevron-right"/></svg>
+      </button>
+    </div>
+    <div class="template-grid">
+      <button class="template-card" type="button" data-open-new="lecture" style="--t-accent:#C08E3A">
+        <span class="template-thumb" aria-hidden="true"></span>
+        <span class="template-copy">
+          <strong class="tpl-title">ملزمة محاضرة</strong>
+          <span class="tpl-desc">أهداف، مفاهيم، شرح، أمثلة، وخلاصة.</span>
+          <span>٥ أقسام جاهزة</span>
+        </span>
+      </button>
+      <button class="template-card" type="button" data-open-new="summary" style="--t-accent:#606C38">
+        <span class="template-thumb" aria-hidden="true"></span>
+        <span class="template-copy">
+          <strong class="tpl-title">ملخص دراسي</strong>
+          <span class="tpl-desc">تعريفات مركزة وجدول مقارنة ونقاط حفظ.</span>
+          <span>مثالي للمراجعة</span>
+        </span>
+      </button>
+      <button class="template-card" type="button" data-open-new="exam" style="--t-accent:#16283d">
+        <span class="template-thumb" aria-hidden="true"></span>
+        <span class="template-copy">
+          <strong class="tpl-title">بنك أسئلة</strong>
+          <span class="tpl-desc">أسئلة مقالية وقصيرة مع مساحات الإجابة.</span>
+          <span>تدريب واختبار</span>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <div class="library-toolbar">
+    <h2>مستنداتي</h2>
+    <label class="search-field">
+      <svg aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" id="librarySearch" placeholder="ابحث في العنوان أو المؤلف…" aria-label="بحث في المستندات" />
+    </label>
+    <div class="filter-chips" id="filterChips" role="group" aria-label="تصفية حسب النوع">
+      <button class="chip active" type="button" data-filter="all">الكل</button>
+      <button class="chip" type="button" data-filter="handout">ملازم</button>
+      <button class="chip" type="button" data-filter="lecture">محاضرات</button>
+      <button class="chip" type="button" data-filter="summary">ملخصات</button>
+      <button class="chip" type="button" data-filter="exam">بنوك أسئلة</button>
+      <button class="chip" type="button" data-filter="book">كتب</button>
+    </div>
+  </div>
+
+  <div class="doc-grid" id="docGrid" aria-live="polite"></div>
+
+  <p class="library-footnote">
+    <svg aria-hidden="true"><use href="#i-check"/></svg>
+    <span id="storageFootnote">يُحفظ عملك تلقائيًا داخل متصفحك — دون حساب أو اتصال بالإنترنت. في نسخة سطح المكتب تُحفظ مشاريعك في ملف آمن داخل مجلد «مِداد ستوديو» في مستنداتك.</span> احتفظ بنسخة JSON احتياطية بين الحين والآخر.
+    <button class="link-btn" id="creditsFootBtn" type="button">حقوق المبرمج</button>
+  </p>
+</main>
+
+<!-- ============================================================
+     المحرر
+     ============================================================ -->
+<section class="view-editor" id="editorView" aria-label="محرر المستند">
+  <aside class="editor-sidebar" id="editorSidebar" aria-label="لوحة المستند">
+    <div class="sidebar-block">
+      <div class="sidebar-label">محتويات المستند <span class="count" id="outlineCount">0</span></div>
+      <div class="outline-list" id="outlineList"></div>
+      <div class="add-section-actions">
+        <button class="add-section-btn icon-only" type="button" id="addSectionBtn" title="إضافة قسم" aria-label="إضافة قسم">
+          <svg aria-hidden="true"><use href="#i-plus"/></svg>
+        </button>
+        <button class="add-section-btn add-blank-btn icon-only" type="button" id="addBlankPageBtn" title="إضافة صفحة فارغة" aria-label="إضافة صفحة فارغة">
+          <svg aria-hidden="true"><use href="#i-page"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-block">
+      <div class="sidebar-label">إعدادات المظهر</div>
+      <div class="setting-row">
+        <span>لون الهوية</span>
+        <div class="accent-row">
+          <div class="swatches" id="accentSwatches" role="group" aria-label="لون الهوية">
+          <button class="swatch" type="button" data-accent="coral" aria-label="مرجاني" title="مرجاني"></button>
+          <button class="swatch" type="button" data-accent="green" aria-label="أخضر" title="أخضر"></button>
+          <button class="swatch" type="button" data-accent="navy" aria-label="كحلي" title="كحلي"></button>
+          <button class="swatch" type="button" data-accent="purple" aria-label="بنفسجي" title="بنفسجي"></button>
+          <button class="swatch" type="button" data-accent="teal" aria-label="فيروزي" title="فيروزي"></button>
+          <button class="swatch" type="button" data-accent="amber" aria-label="عنبري" title="عنبري"></button>
+          <button class="swatch" type="button" data-accent="rose" aria-label="وردي" title="وردي"></button>
+          <button class="swatch" type="button" data-accent="indigo" aria-label="نيلي" title="نيلي"></button>
+          <button class="swatch" type="button" data-accent="slate" aria-label="رمادي" title="رمادي"></button>
+          <button class="swatch" type="button" data-accent="crimson" aria-label="قرمزي" title="قرمزي"></button>
+          </div>
+          <input class="mini-color" type="color" id="customAccentInput" value="#C66B3D" aria-label="لون هوية مخصص" title="لون هوية مخصص (RGB)" />
+        </div>
+      </div>
+      <div class="setting-row">
+        <span>حجم الخط</span>
+        <div class="font-scale" id="fontScale" role="group" aria-label="حجم الخط">
+          <button type="button" data-font="sm" aria-label="صغير">ص</button>
+          <button type="button" data-font="md" aria-label="متوسط">م</button>
+          <button type="button" data-font="lg" aria-label="كبير">ك</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span>خط المستند</span>
+        <select class="mini-select" id="fontSelect" aria-label="خط المستند">
+          <option value="cairo">Cairo</option>
+          <option value="tajawal">Tajawal</option>
+          <option value="amiri">Amiri</option>
+          <option value="dubai">Dubai</option>
+          <option value="readex">Readex Pro</option>
+          <option value="ibm">IBM Plex</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>تصميم الغلاف</span>
+        <button class="mini-btn" type="button" id="openCoverDesignBtn">
+          <svg aria-hidden="true"><use href="#i-frame"/></svg>
+          تخصيص الغلاف
+        </button>
+      </div>
+      <div class="field" style="margin-top:4px">
+        <label for="footerAuthorInput">اسم المؤلف / المدرس في جميع الصفحات</label>
+        <input id="footerAuthorInput" type="text" maxlength="80" placeholder="يظهر في تذييل كل صفحة" />
+      </div>
+      <div class="setting-row">
+        <span>شعار مِداد واسمه في الغلاف</span>
+        <button class="switch" type="button" id="brandSwitch" role="switch" aria-checked="true" aria-label="إظهار شعار مِداد واسمه في الغلاف"></button>
+      </div>
+      <div class="setting-row">
+        <span>علامة مائية</span>
+        <button class="mini-btn" type="button" id="openWatermarkBtn">
+          <svg aria-hidden="true"><use href="#i-color"/></svg>
+          إعداد العلامة
+        </button>
+      </div>
+      <div class="setting-row">
+        <span>لون الإطار</span>
+        <input class="mini-color" type="color" id="frameColor" value="#16283d" aria-label="لون إطار الصفحة" />
+      </div>
+      <div class="setting-row">
+        <span>سماكة الإطار</span>
+        <select class="mini-select" id="frameWidth" aria-label="سماكة الإطار">
+          <option value="1">1</option>
+          <option value="2" selected>2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="6">6</option>
+          <option value="8">8</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>إطار الصفحة</span>
+        <select class="mini-select" id="frameSelect" aria-label="إطار الصفحة">
+          <option value="none">بدون إطار</option>
+          <option value="thin">رفيع</option>
+          <option value="double">مزدوج</option>
+          <option value="dashed">متقطع</option>
+          <option value="corners">زوايا</option>
+          <option value="classic">كلاسيكي</option>
+          <option value="ornate">زخرفي</option>
+          <option value="gradient">متدرج</option>
+          <option value="shadowbox">ظل</option>
+          <option value="waves">موجات</option>
+          <option value="grid">شبكة</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>تدرّج لوني للإطار</span>
+        <button class="switch" type="button" id="frameGradSwitch" role="switch" aria-checked="true" aria-label="تدرّج لوني في كل الأطواق"></button>
+      </div>
+      <div class="setting-row">
+        <span>هوامش الصفحة</span>
+        <select class="mini-select" id="marginSelect" aria-label="هوامش الصفحة">
+          <option value="narrow">ضيقة</option>
+          <option value="normal">عادية</option>
+          <option value="wide">واسعة</option>
+          <option value="custom">مخصّصة</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>الهوامش (مم)</span>
+        <div class="margins-grid" id="marginsGrid" role="group" aria-label="الهوامش بالاتجاهات الأربعة">
+          <label><input type="number" id="margT" min="0" max="80" step="1" aria-label="الهامش العلوي" /> أعلى</label>
+          <label><input type="number" id="margR" min="0" max="80" step="1" aria-label="الهامش الأيمن" /> أيمن</label>
+          <label><input type="number" id="margB" min="0" max="80" step="1" aria-label="الهامش السفلي" /> أسفل</label>
+          <label><input type="number" id="margL" min="0" max="80" step="1" aria-label="الهامش الأيسر" /> أيسر</label>
+        </div>
+      </div>
+      <div class="setting-row">
+        <span>مقاس الصفحة</span>
+        <select class="mini-select" id="pageSizeSelect" aria-label="مقاس الصفحة">
+          <option value="A4">A4</option>
+          <option value="A5">A5</option>
+          <option value="Letter">Letter</option>
+          <option value="Legal">Legal</option>
+          <option value="B5">B5</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>اتجاه الصفحة</span>
+        <select class="mini-select" id="orientationSelect" aria-label="اتجاه الصفحة">
+          <option value="portrait">عمودي</option>
+          <option value="landscape">أفقي</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>أعمدة الصفحة</span>
+        <select class="mini-select" id="columnsSelect" aria-label="عدد أعمدة الصفحة">
+          <option value="1">عمود واحد</option>
+          <option value="2">عمودان</option>
+          <option value="3">ثلاثة أعمدة</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>ترويسة أول صفحة</span>
+        <input class="mini-input" type="text" id="firstHeadInput" placeholder="نص يظهر أعلى أول صفحة محتوى" aria-label="ترويسة أول صفحة" />
+      </div>
+      <div class="setting-row">
+        <span>حدود الصفحة</span>
+        <select class="mini-select" id="pageBorderSelect" aria-label="حدود الصفحة">
+          <option value="none">افتراضي</option>
+          <option value="solid">خط متصل</option>
+          <option value="double">مزدوج</option>
+          <option value="dashed">متقطّع</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span>لون الصفحة</span>
+        <input type="color" id="pageColorInput" value="#ffffff" aria-label="لون خلفية الصفحة" />
+      </div>
+      <div class="setting-row">
+        <span>حذف الهوامش</span>
+        <button class="mini-btn" type="button" id="margDeleteBtn" aria-label="حذف الهوامش">
+          <svg aria-hidden="true"><use href="#i-trash"/></svg>
+          حذف
+        </button>
+      </div>
+      <div class="setting-row">
+        <span>ألوان مخصصة</span>
+        <div class="custom-colors" id="customColorsList" role="group" aria-label="الألوان المخصصة"></div>
+      </div>
+      <div class="custom-add-row">
+        <input type="color" id="customColorInput" value="#C66B3D" aria-label="اختيار لون" />
+        <input type="text" id="customColorHex" maxlength="9" placeholder="#C66B3D" aria-label="كود اللون" />
+        <button class="mini-btn" type="button" id="addCustomColorBtn" aria-label="إضافة اللون">
+          <svg aria-hidden="true"><use href="#i-plus"/></svg>
+        </button>
+      </div>
+      <div class="setting-row">
+        <span>الخطوط المخصصة</span>
+        <div class="custom-fonts" id="customFontsList" role="group" aria-label="الخطوط المخصصة"></div>
+      </div>
+      <div class="custom-add-row">
+        <input type="text" id="customFontName" maxlength="40" placeholder="اسم الخط" aria-label="اسم الخط" />
+        <input type="text" id="customFontUrl" maxlength="300" placeholder="رابط الخط" aria-label="رابط الخط" />
+        <button class="mini-btn" type="button" id="addCustomFontBtn" aria-label="إضافة الخط">
+          <svg aria-hidden="true"><use href="#i-plus"/></svg>
+        </button>
+      </div>
+      <div class="custom-add-row">
+        <button class="mini-btn wide-btn" type="button" id="uploadFontBtn" title="رفع ملف خط (TTF / OTF / WOFF / WOFF2)" aria-label="رفع ملف خط">
+          <svg aria-hidden="true"><use href="#i-upload"/></svg>
+          رفع ملف خط
+        </button>
+        <input type="file" id="customFontFile" accept=".ttf,.otf,.woff,.woff2" hidden />
+      </div>
+      <p class="hint" style="margin-top:4px">يُرفع ملف الخط فيُحفظ داخل المشروع ويظهر في خانة «خط المستند». حد ٢ م.ب للملف.</p>
+      <div class="setting-row">
+        <span>صفحة الغلاف</span>
+        <button class="switch" type="button" id="coverSwitch" role="switch" aria-checked="true" aria-label="إظهار صفحة الغلاف"></button>
+      </div>
+      <div class="setting-row">
+        <span>صفحة الغلاف الخلفي</span>
+        <button class="switch" type="button" id="backSwitch" role="switch" aria-checked="false" aria-label="إظهار صفحة الغلاف الخلفي"></button>
+      </div>
+      <div class="setting-row">
+        <span>ترقيم الصفحات</span>
+        <button class="switch" type="button" id="pageNumSwitch" role="switch" aria-checked="true" aria-label="إظهار ترقيم الصفحات"></button>
+      </div>
+      <div class="setting-row">
+        <span>صفحة الفهرس</span>
+        <button class="switch" type="button" id="tocSwitch" role="switch" aria-checked="true" aria-label="إظهار صفحة الفهرس"></button>
+      </div>
+      <div class="setting-row">
+        <span>نوع المستند</span>
+        <span class="badge coral" id="docTypeBadge">ملزمة</span>
+      </div>
+    </div>
+
+    <div class="sidebar-block">
+      <button class="sidebar-delete" type="button" id="deleteDocBtn">
+        <svg aria-hidden="true"><use href="#i-trash"/></svg>
+        حذف هذا المستند
+      </button>
+    </div>
+  </aside>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="editor-main">
+  <div class="format-bar" id="formatBar" role="toolbar" aria-label="شريط التنسيق">
+    <span class="fb-label">الخط</span>
+    <button type="button" data-cmd="bold" title="عريض"><b>B</b></button>
+    <button type="button" data-cmd="italic" title="مائل"><i>I</i></button>
+    <button type="button" data-cmd="underline" title="تسطير"><u>U</u></button>
+    <button type="button" data-cmd="strikeThrough" title="شطب"><s>S</s></button>
+    <button type="button" data-block="h3" title="عنوان">H</button>
+    <button type="button" data-block="p" title="فقرة">¶</button>
+    <span class="fb-label">الفقرة</span>
+    <button type="button" data-align="right" title="يمين">↤</button>
+    <button type="button" data-align="center" title="توسيط">↔</button>
+    <button type="button" data-align="left" title="يسار">↦</button>
+    <button type="button" data-cmd="insertUnorderedList" title="قائمة">•</button>
+    <button type="button" data-cmd="insertOrderedList" title="قائمة مرقمة">١.</button>
+    <span class="fb-label">الألوان</span>
+    <button type="button" class="fb-sw" data-tc="tc-coral" style="--sw:#C66B3D" title="نص مرجاني" aria-label="نص مرجاني"></button>
+    <button type="button" class="fb-sw" data-tc="tc-navy" style="--sw:#16283d" title="نص كحلي" aria-label="نص كحلي"></button>
+    <button type="button" class="fb-sw" data-hl="hl-yellow" style="--sw:#fff3bf" title="تظليل أصفر" aria-label="تظليل أصفر"></button>
+    <button type="button" class="fb-sw" data-hl="hl-green" style="--sw:#d3f9e5" title="تظليل أخضر" aria-label="تظليل أخضر"></button>
+  </div>
+
+    <div class="toolbar-wrap">
+      <div class="editor-toolbar" id="editorToolbar" role="toolbar" aria-label="أدوات التنسيق">
+        <div class="tb-row">
+          <button class="tb-btn rail-more" type="button" id="railMoreBtn" data-rail="more" title="خيارات التنسيق المتقدمة" aria-label="خيارات التنسيق المتقدمة" aria-expanded="false"><svg aria-hidden="true"><use href="#i-grid"/></svg></button>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <div class="tb-group" role="group" aria-label="أدوات المستند">
+            <button class="tb-btn" type="button" data-tool="save" title="حفظ الآن" aria-label="حفظ الآن"><svg aria-hidden="true"><use href="#i-check"/></svg></button>
+            <button class="tb-btn" type="button" data-tool="find" title="بحث واستبدال (Ctrl+H)" aria-label="بحث واستبدال"><svg aria-hidden="true"><use href="#i-search"/></svg></button>
+            <button class="tb-btn" type="button" data-tool="preview" title="معاينة (Ctrl+E)" aria-label="معاينة"><svg aria-hidden="true"><use href="#i-eye"/></svg></button>
+            <button class="tb-btn" type="button" data-tool="print" title="طباعة / PDF (Ctrl+P)" aria-label="طباعة"><svg aria-hidden="true"><use href="#i-printer"/></svg></button>
+            <button class="tb-btn" type="button" data-tool="break" title="بدء القسم الحالي في صفحة جديدة" aria-label="فصل صفحة"><svg aria-hidden="true"><use href="#i-page"/></svg></button>
+            <button class="tb-btn" type="button" data-tool="renumber" title="إعادة ترقيم الأسئلة" aria-label="إعادة ترقيم الأسئلة"><svg aria-hidden="true"><use href="#i-numstyle"/></svg></button>
+          </div>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <div class="tb-group">
+            <button class="tb-btn" type="button" data-cmd="undo" title="تراجع (Ctrl+Z)" aria-label="تراجع"><svg aria-hidden="true"><use href="#i-undo"/></svg></button>
+            <button class="tb-btn" type="button" data-cmd="redo" title="إعادة (Ctrl+Y)" aria-label="إعادة"><svg aria-hidden="true"><use href="#i-redo"/></svg></button>
+          </div>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <div class="tb-group">
+            <button class="tb-btn" type="button" data-cmd="bold" title="عريض (Ctrl+B)" aria-label="عريض"><svg aria-hidden="true"><use href="#i-bold"/></svg></button>
+            <button class="tb-btn" type="button" data-cmd="italic" title="مائل (Ctrl+I)" aria-label="مائل"><svg aria-hidden="true"><use href="#i-italic"/></svg></button>
+            <button class="tb-btn" type="button" data-cmd="underline" title="تسطير (Ctrl+U)" aria-label="تسطير"><svg aria-hidden="true"><use href="#i-underline"/></svg></button>
+            <button class="tb-btn" type="button" data-cmd="strikeThrough" title="يتوسطه خط" aria-label="يتوسطه خط"><svg aria-hidden="true"><use href="#i-strike"/></svg></button>
+          </div>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <div class="tb-group">
+            <button class="tb-btn" type="button" data-block="h3" title="عنوان فرعي" aria-label="عنوان فرعي"><svg aria-hidden="true"><use href="#i-h3"/></svg></button>
+            <button class="tb-btn" type="button" data-block="p" title="فقرة عادية" aria-label="فقرة عادية"><svg aria-hidden="true"><use href="#i-paragraph"/></svg></button>
+            <button class="tb-btn" type="button" data-cmd="insertUnorderedList" title="قائمة نقطية" aria-label="قائمة نقطية"><svg aria-hidden="true"><use href="#i-list-ul"/></svg></button>
+            <button class="tb-btn" type="button" data-cmd="insertOrderedList" title="قائمة مرقّمة" aria-label="قائمة مرقّمة"><svg aria-hidden="true"><use href="#i-list-ol"/></svg></button>
+            <button class="tb-btn" type="button" data-block="blockquote" title="اقتباس" aria-label="اقتباس"><svg aria-hidden="true"><use href="#i-quote"/></svg></button>
+            <button class="tb-btn" type="button" data-cmd="removeFormat" title="إزالة كل التنسيق" aria-label="إزالة كل التنسيق"><svg aria-hidden="true"><use href="#i-clear"/></svg></button>
+          </div>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <div class="tb-group" role="group" aria-label="محاذاة النص">
+            <button class="tb-btn" type="button" data-align="right" title="محاذاة إلى اليمين" aria-label="محاذاة إلى اليمين"><svg aria-hidden="true"><use href="#i-align-right"/></svg></button>
+            <button class="tb-btn" type="button" data-align="center" title="توسيط" aria-label="توسيط"><svg aria-hidden="true"><use href="#i-align-center"/></svg></button>
+            <button class="tb-btn" type="button" data-align="left" title="محاذاة إلى اليسار" aria-label="محاذاة إلى اليسار"><svg aria-hidden="true"><use href="#i-align-left"/></svg></button>
+            <button class="tb-btn" type="button" data-align="justify" title="ضبط النص" aria-label="ضبط النص"><svg aria-hidden="true"><use href="#i-align-justify"/></svg></button>
+          </div>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <div class="tb-group" role="group" aria-label="المسافة البادئة">
+            <button class="tb-btn" type="button" data-indent="in" title="زيادة المسافة البادئة" aria-label="زيادة المسافة البادئة"><svg aria-hidden="true"><use href="#i-indent"/></svg></button>
+            <button class="tb-btn" type="button" data-indent="out" title="تقليل المسافة البادئة" aria-label="تقليل المسافة البادئة"><svg aria-hidden="true"><use href="#i-outdent"/></svg></button>
+          </div>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <div class="tb-group" role="group" aria-label="اتجاه النص">
+            <button class="tb-btn" type="button" data-dir="rtl" title="اتجاه من اليمين إلى اليسار" aria-label="اتجاه من اليمين إلى اليسار"><svg aria-hidden="true"><use href="#i-rtl"/></svg></button>
+            <button class="tb-btn" type="button" data-dir="ltr" title="اتجاه من اليسار إلى اليمين" aria-label="اتجاه من اليسار إلى اليمين"><svg aria-hidden="true"><use href="#i-ltr"/></svg></button>
+          </div>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <div class="tb-group" role="group" aria-label="الرفع والخفض">
+            <button class="tb-btn" type="button" data-cmd="superscript" title="أس أعلى (Ctrl+Shift+=)" aria-label="أس أعلى"><svg aria-hidden="true"><use href="#i-superscript"/></svg></button>
+            <button class="tb-btn" type="button" data-cmd="subscript" title="أس أسفل" aria-label="أس أسفل"><svg aria-hidden="true"><use href="#i-subscript"/></svg></button>
+          </div>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <div class="tb-group" role="group" aria-label="ناسخ التنسيق وحالة الأحرف">
+            <button class="tb-btn tb-painter" type="button" id="formatPainterBtn" title="ناسخ التنسيق — نقرة للصق مرة، نقرتان للاستمرار (Esc للإنهاء)" aria-label="ناسخ التنسيق"><svg aria-hidden="true"><use href="#i-pen"/></svg></button>
+            <select class="tb-select tb-select-sm" id="caseSelect" title="تغيير حالة الأحرف" aria-label="تغيير حالة الأحرف">
+              <option value="">حالة الأحرف</option>
+              <option value="sentence">جملة</option>
+              <option value="lower">حروف صغيرة</option>
+              <option value="upper">حروف كبيرة</option>
+              <option value="capitalize">أول كل كلمة</option>
+              <option value="toggle">عكس الحالة</option>
+            </select>
+          </div>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <div class="tb-group" role="group" aria-label="أدوات عربية متقدمة">
+            <button class="tb-btn" type="button" id="arabicMoreBtn" title="أدوات عربية متقدمة: تشكيل، علامات BiDi، نمط الأرقام، كشida" aria-label="أدوات عربية متقدمة" aria-haspopup="true" aria-expanded="false"><svg aria-hidden="true"><use href="#i-tashkeel"/></svg></button>
+          </div>
+        </div>
+        <div class="tb-row tb-row-advanced">
+          <div class="tb-group" role="group" aria-label="الألوان">
+            <button class="tb-btn" type="button" data-popover="text" title="لون النص" aria-label="لون النص"><svg aria-hidden="true"><use href="#i-color"/></svg></button>
+            <button class="tb-btn" type="button" data-popover="highlight" title="تظليل النص" aria-label="تظليل النص"><svg aria-hidden="true"><use href="#i-highlight"/></svg></button>
+            <button class="tb-btn" type="button" data-popover="border" title="حواف العنصر" aria-label="حواف العنصر"><svg aria-hidden="true"><use href="#i-frame"/></svg></button>
+          </div>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <div class="tb-group" role="group" aria-label="حجم الخط والتباعد">
+            <button class="tb-btn tb-fs-btn" type="button" data-fs-step="down" title="تصغير النص المحدد فقط" aria-label="تصغير النص المحدد"><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+            <button class="tb-btn tb-fs-btn" type="button" data-fs-step="up" title="تكبير النص المحدد فقط" aria-label="تكبير النص المحدد"><svg aria-hidden="true"><use href="#i-up"/></svg></button>
+            <select class="tb-select" id="fontSizeSelect" aria-label="حجم الخط" title="حجم الخط — يُطبَّق على النص المحدد فقط">
+              <option value="">حجم المحدد</option>
+              <option value="reset">افتراضي</option>
+              <option value="sm">صغير</option>
+              <option value="lg">كبير</option>
+              <option value="xl">أكبر</option>
+              <option value="xxl">عنوان</option>
+              <option value="10">10</option>
+              <option value="11">11</option>
+              <option value="12">12</option>
+              <option value="13">13</option>
+              <option value="14">14</option>
+              <option value="16">16</option>
+              <option value="18">18</option>
+              <option value="20">20</option>
+              <option value="24">24</option>
+              <option value="28">28</option>
+              <option value="32">32</option>
+              <option value="36">36</option>
+            </select>
+            <select class="tb-select" id="fontFamilySelect" aria-label="نوع الخط" title="نوع الخط">
+              <option value="">نوع الخط</option>
+              <option value="reset">افتراضي</option>
+              <option value="font-cairo">Cairo</option>
+              <option value="font-tajawal">Tajawal</option>
+              <option value="font-amiri">Amiri</option>
+              <option value="font-dubai">Dubai</option>
+              <option value="font-readex">Readex Pro</option>
+              <option value="font-ibm">IBM Plex</option>
+            </select>
+            <select class="tb-select" id="lineHeightSelect" aria-label="تباعد الأسطر" title="تباعد الأسطر">
+              <option value="">تباعد الأسطر</option>
+              <option value="reset">افتراضي</option>
+              <option value="tight">مضغوط ١.٥</option>
+              <option value="normal">عادي ١.٨</option>
+              <option value="loose">واسع ٢.١</option>
+              <option value="xloose">واسع جدًا ٢.٤</option>
+            </select>
+            <select class="tb-select" id="letterSpacingSelect" aria-label="تباعد الأحرف" title="تباعد الأحرف — يُطبَّق على النص المحدد">
+              <option value="">تباعد الأحرف</option>
+              <option value="reset">افتراضي</option>
+              <option value="tight">ضيّق</option>
+              <option value="wide">واسع</option>
+              <option value="wider">أوسع</option>
+              <option value="widest">مباعد</option>
+              <option value="custom">مخصص…</option>
+            </select>
+            <select class="tb-select" id="paraSpaceSelect" aria-label="تباعد الفقرات" title="تباعد الفقرة قبلها وبعدها">
+              <option value="">تباعد الفقرات</option>
+              <option value="reset">افتراضي</option>
+              <option value="none">بلا</option>
+              <option value="tight">ضيّق ٤</option>
+              <option value="normal">عادي ١٠</option>
+              <option value="wide">واسع ١٨</option>
+              <option value="custom">مخصص…</option>
+              <option value="keepnext">حافظ مع التالي</option>
+              <option value="keeplines">منع الانقسام</option>
+            </select>
+          </div>
+          <span class="tb-sep" aria-hidden="true"></span>
+<div class="tb-group">
+            <button class="tb-btn insert" type="button" data-insert="equation" title="معادلة رياضية" aria-label="معادلة رياضية"><svg aria-hidden="true"><use href="#i-sigma"/></svg></button>
+            <button class="tb-btn insert" type="button" data-insert="table" title="جدول" aria-label="جدول"><svg aria-hidden="true"><use href="#i-table"/></svg></button>
+            <button class="tb-btn insert" type="button" data-insert="text-table" title="تحويل النص المحدد إلى جدول" aria-label="تحويل النص المحدد إلى جدول"><svg aria-hidden="true"><use href="#i-table"/></svg></button>
+            <button class="tb-btn insert" type="button" data-insert="image" title="إدراج صورة" aria-label="إدراج صورة"><svg aria-hidden="true"><use href="#i-image"/></svg></button>
+            <button class="tb-btn insert" type="button" data-insert="shape" title="إدراج شكل" aria-label="إدراج شكل"><svg aria-hidden="true"><use href="#i-shapes"/></svg></button>
+            <button class="tb-btn insert" type="button" data-insert="note" title="ملاحظة" aria-label="إدراج ملاحظة"><svg aria-hidden="true"><use href="#i-alert"/></svg></button>
+            <button class="tb-btn insert" type="button" data-insert="qa" title="سؤال وجواب" aria-label="سؤال وجواب"><svg aria-hidden="true"><use href="#i-help"/></svg></button>
+            <button class="tb-btn insert" type="button" data-insert="problem" title="مسألة علمية محلولة" aria-label="مسألة علمية محلولة"><svg aria-hidden="true"><use href="#i-pen"/></svg></button>
+            <button class="tb-btn insert" type="button" data-insert="symbol" title="الرموز العلمية" aria-label="الرموز العلمية"><svg aria-hidden="true"><use href="#i-sigma"/></svg></button>
+            <button class="tb-btn insert" type="button" data-insert="footnote" title="حاشية سفلية" aria-label="حاشية سفلية"><svg aria-hidden="true"><use href="#i-numstyle"/></svg></button>
+            <button class="tb-btn insert" type="button" data-insert="endnote" title="حاشية نهائية" aria-label="حاشية نهائية"><svg aria-hidden="true"><use href="#i-layers"/></svg></button>
+            <button class="tb-btn insert" type="button" data-insert="caption" title="تسمية شكل أو جدول" aria-label="تسمية شكل أو جدول"><svg aria-hidden="true"><use href="#i-font-size"/></svg></button>
+            <button class="tb-btn insert" type="button" data-insert="xref" title="مرجع متقاطع" aria-label="مرجع متقاطع"><svg aria-hidden="true"><use href="#i-layers"/></svg></button>
+            <button class="tb-btn insert" type="button" data-review="comment" title="إضافة تعليق على التحديد" aria-label="إضافة تعليق"><svg aria-hidden="true"><use href="#i-pen"/></svg></button>
+            <button class="tb-btn insert" type="button" id="trackChangesBtn" data-review="track" title="تتبّع التغييرات" aria-label="تتبّع التغييرات" aria-pressed="false"><svg aria-hidden="true"><use href="#i-clock"/></svg></button>
+            <button class="tb-btn insert" type="button" data-review="panel" title="لوحة المراجعة: التعليقات والتغييرات والمقارنة" aria-label="لوحة المراجعة"><svg aria-hidden="true"><use href="#i-eye"/></svg></button>
+            <button class="tb-btn insert" type="button" data-proof="spell" title="التدقيق الإملائي العربي" aria-label="التدقيق الإملائي"><svg aria-hidden="true"><use href="#i-proof"/></svg></button>
+            <button class="tb-btn insert" type="button" id="autoCorrectBtn" data-proof="auto" title="التصحيح التلقائي أثناء الكتابة" aria-label="التصحيح التلقائي" aria-pressed="false"><svg aria-hidden="true"><use href="#i-proof"/></svg></button>
+            <button class="tb-btn insert" type="button" data-view="styles" title="معرض الأنماط" aria-label="معرض الأنماط"><svg aria-hidden="true"><use href="#i-grid"/></svg></button>
+            <button class="tb-btn insert" type="button" id="rulerBtn" data-view="ruler" title="إظهار/إخفاء المسطرة" aria-label="المسطرة" aria-pressed="false"><svg aria-hidden="true"><use href="#i-ruler"/></svg></button>
+            <button class="tb-btn insert" type="button" id="navBtn" data-view="nav" title="إظهار/إخفاء لوحة التنقل" aria-label="لوحة التنقل" aria-pressed="true"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+            <button class="tb-btn insert" type="button" id="readBtn" data-view="read" title="وضع القراءة" aria-label="وضع القراءة" aria-pressed="false"><svg aria-hidden="true"><use href="#i-book"/></svg></button>
+            <button class="tb-btn insert" type="button" id="gridBtn" data-view="grid" title="إظهار الشبكة" aria-label="الشبكة" aria-pressed="false"><svg aria-hidden="true"><use href="#i-grid"/></svg></button>
+            <button class="tb-btn insert" type="button" id="linesBtn" data-view="lines" title="ترقيم الأسطر" aria-label="ترقيم الأسطر" aria-pressed="false"><svg aria-hidden="true"><use href="#i-numstyle"/></svg></button>
+            <button class="tb-btn insert" type="button" data-insert="hr" title="فاصل" aria-label="فاصل"><svg aria-hidden="true"><use href="#i-words"/></svg></button>
+            <button class="tb-btn insert" type="button" data-insert="blank-page" title="صفحة فارغة" aria-label="إدراج صفحة فارغة"><svg aria-hidden="true"><use href="#i-page"/></svg></button>
+          </div>
+        </div>
+        <div class="table-bar" id="tableBar" role="toolbar" aria-label="أدوات الجدول" hidden>
+  <span class="ctb-handle" id="ctbHandle" title="اسحب لتحريك شريط المهام" aria-hidden="true">⋮⋮</span>
+  <span class="tbl-lead" aria-hidden="true">الجدول</span>
+
+  <div class="tbl-menu-wrap" data-menu="rows">
+    <button class="tbb" type="button" data-table-menu="rows" aria-haspopup="true" aria-expanded="false" title="صفوف ▾"><svg aria-hidden="true"><use href="#i-rows-3"/></svg></button>
+    <div class="tbl-menu-panel" data-panel="rows">
+      <div class="tm-head">الصفوف</div>
+      <button class="tbb" type="button" data-table2="row-add-above" title="إدراج صف أعلى"><svg aria-hidden="true"><use href="#i-up"/></svg></button>
+      <button class="tbb" type="button" data-table-act="row-add" title="إدراج صف أسفل"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+      <button class="tbb" type="button" data-table-act="row-del" title="حذف الصف"><svg aria-hidden="true"><use href="#i-trash"/></svg></button>
+    </div>
+  </div>
+
+  <div class="tbl-menu-wrap" data-menu="cols">
+    <button class="tbb" type="button" data-table-menu="cols" aria-haspopup="true" aria-expanded="false" title="أعمدة ▾"><svg aria-hidden="true"><use href="#i-columns-3"/></svg></button>
+    <div class="tbl-menu-panel" data-panel="cols">
+      <div class="tm-head">الأعمدة</div>
+      <button class="tbb" type="button" data-table2="col-add-left" title="إدراج عمود يسار"><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+      <button class="tbb" type="button" data-table-act="col-add" title="إدراج عمود يمين"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+      <button class="tbb" type="button" data-table-act="col-del" title="حذف العمود"><svg aria-hidden="true"><use href="#i-trash"/></svg></button>
+      <button class="tbb" type="button" data-table-act="equal" title="توزيع متساوٍ"><svg aria-hidden="true"><use href="#i-equal"/></svg></button>
+    </div>
+  </div>
+
+  <div class="tbl-menu-wrap" data-menu="cells">
+    <button class="tbb" type="button" data-table-menu="cells" aria-haspopup="true" aria-expanded="false" title="خلايا ▾"><svg aria-hidden="true"><use href="#i-grid"/></svg></button>
+    <div class="tbl-menu-panel" data-panel="cells">
+      <div class="tm-head">الخلايا</div>
+      <button class="tbb" type="button" data-table-act="merge" title="دمج الخلايا"><svg aria-hidden="true"><use href="#i-combine"/></svg></button>
+      <button class="tbb" type="button" data-table-act="split" title="تقسيم الخلية"><svg aria-hidden="true"><use href="#i-scissors"/></svg></button>
+      <button class="tbb" type="button" data-table2="props" title="خصائص الخلية…"><svg aria-hidden="true"><use href="#i-grid"/></svg></button>
+      <select class="tb-select cell-align" id="cellAlignSelect" aria-label="محاذاة الخلية" title="محاذاة الخلية">
+        <option value="default">محاذاة الخلية</option>
+        <option value="tr">أعلى يمين</option><option value="tc">أعلى وسط</option><option value="tl">أعلى يسار</option>
+        <option value="mr">وسط يمين</option><option value="mc">وسط</option><option value="ml">وسط يسار</option>
+        <option value="br">أسفل يمين</option><option value="bc">أسفل وسط</option><option value="bl">أسفل يسار</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="tbl-menu-wrap" data-menu="layout">
+    <button class="tbb" type="button" data-table-menu="layout" aria-haspopup="true" aria-expanded="false" title="تخطيط ▾"><svg aria-hidden="true"><use href="#i-frame"/></svg></button>
+    <div class="tbl-menu-panel" data-panel="layout">
+      <div class="tm-head">الرأس والملاءمة</div>
+      <button class="tbb" type="button" data-table-act="head" aria-pressed="false" title="تكرار صف العنوان"><svg aria-hidden="true"><use href="#i-check"/></svg></button>
+      <button class="tbb" type="button" data-table-act="fit" title="ملاءمة الجدول"><svg aria-hidden="true"><use href="#i-move"/></svg></button>
+      <button class="tbb" type="button" data-table-act="equal" title="توزيع الأعمدة"><svg aria-hidden="true"><use href="#i-equal"/></svg></button>
+    </div>
+  </div>
+
+  <div class="tbl-menu-wrap" data-menu="calc">
+    <button class="tbb" type="button" data-table-menu="calc" aria-haspopup="true" aria-expanded="false" title="صيغ وفرز ▾"><svg aria-hidden="true"><use href="#i-sigma"/></svg></button>
+    <div class="tbl-menu-panel" data-panel="calc">
+      <div class="tm-head">الصيغ</div>
+      <button class="tbb" type="button" data-table2="formula" title="صيغة…"><svg aria-hidden="true"><use href="#i-calculator"/></svg></button>
+      <button class="tbb" type="button" data-table-act="sum" title="Σ جمع"><svg aria-hidden="true"><use href="#i-sigma"/></svg></button>
+      <button class="tbb" type="button" data-table-act="avg" title="x̄ متوسط"><svg aria-hidden="true"><use href="#i-calculator"/></svg></button>
+      <div class="tm-head">الفرز</div>
+      <button class="tbb" type="button" data-table2="sort-asc" title="فرز تصاعدي ↑"><svg aria-hidden="true"><use href="#i-up"/></svg></button>
+      <button class="tbb" type="button" data-table2="sort-desc" title="فرز تنازلي ↓"><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+    </div>
+  </div>
+
+  <div class="tbl-menu-wrap" data-menu="convert">
+    <button class="tbb" type="button" data-table-menu="convert" aria-haspopup="true" aria-expanded="false" title="تحويل ▾"><svg aria-hidden="true"><use href="#i-layers"/></svg></button>
+    <div class="tbl-menu-panel" data-panel="convert">
+      <div class="tm-head">تحويل ومساعدة</div>
+      <button class="tbb" type="button" data-table-act="totext" title="جدول ← نص"><svg aria-hidden="true"><use href="#i-rows-3"/></svg></button>
+      <button class="tbb" type="button" data-table2="totext-options" title="جدول ← نص…"><svg aria-hidden="true"><use href="#i-rows-3"/></svg></button>
+      <button class="tbb" type="button" data-table2="formula-help" title="؟ مساعدة بالصيغ"><svg aria-hidden="true"><use href="#i-help"/></svg></button>
+    </div>
+  </div>
+
+  <button class="tbb tbb-danger" type="button" data-table-act="delete" title="حذف الجدول"><svg aria-hidden="true"><use href="#i-trash"/></svg></button>
+</div>
+<div class="table-more" id="tableMore" role="menu" aria-label="أدوات جدول إضافية" hidden>
+          <div class="tm-head">إدراج صف أو عمود</div>
+          <div class="tm-grid">
+            <button class="tbb" type="button" data-table2="row-add-above" role="menuitem" title="صف أعلى"><svg aria-hidden="true"><use href="#i-up"/></svg></button>
+            <button class="tbb" type="button" data-table2="row-add" role="menuitem" title="صف أسفل"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+            <button class="tbb" type="button" data-table2="col-add-left" role="menuitem" title="عمود يسار"><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+            <button class="tbb" type="button" data-table2="col-add" role="menuitem" title="عمود يمين"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+          </div>
+          <div class="tm-sep"></div>
+          <div class="tm-head">الصيغة</div>
+          <div class="tm-grid">
+            <button class="tbb" type="button" data-table2="formula" role="menuitem" title="صيغة…"><svg aria-hidden="true"><use href="#i-calculator"/></svg></button>
+            <button class="tbb" type="button" data-table2="sum" role="menuitem" title="Σ جمع"><svg aria-hidden="true"><use href="#i-sigma"/></svg></button>
+            <button class="tbb" type="button" data-table2="avg" role="menuitem" title="x̄ متوسط"><svg aria-hidden="true"><use href="#i-calculator"/></svg></button>
+          </div>
+          <div class="tm-sep"></div>
+          <div class="tm-head">الفرز والخصائص</div>
+          <div class="tm-grid">
+            <button class="tbb" type="button" data-table2="sort-asc" role="menuitem" title="فرز ↑"><svg aria-hidden="true"><use href="#i-up"/></svg></button>
+            <button class="tbb" type="button" data-table2="sort-desc" role="menuitem" title="فرز ↓"><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+            <button class="tbb" type="button" data-table2="props" role="menuitem" title="خصائص الخلية…"><svg aria-hidden="true"><use href="#i-grid"/></svg></button>
+          </div>
+          <div class="tm-sep"></div>
+          <div class="tm-head">تحويل</div>
+          <div class="tm-grid">
+            <button class="tbb" type="button" data-table2="totext-options" role="menuitem" title="جدول ← نص…"><svg aria-hidden="true"><use href="#i-rows-3"/></svg></button>
+            <button class="tbb" type="button" data-table2="formula-help" role="menuitem" title="أمثلة الصيغ المدعومة"><svg aria-hidden="true"><use href="#i-help"/></svg></button>
+          </div>
+          <p class="tm-note">الصيغ: SUM / AVERAGE / COUNT / MAX / MIN مع ABOVE أو LEFT أو نطاق مثل B2:B5.</p>
+        </div>
+
+        <!-- الدفعة ٣٣: لوحة "^"الخصائص العربية -->
+        <div class="arabic-more" id="arabicMore" role="menu" aria-label="أدوات عربية متقدمة" hidden>
+          <div class="am-head">التشكيل العربي</div>
+          <div class="am-grid">
+            <button class="am-tbb" type="button" data-arabic="tashkeel-all" role="menuitem" title="إضافة تشكيل افتراضي لكل كلمة"><svg aria-hidden="true"><use href="#i-tashkeel"/></svg></button>
+            <button class="am-tbb" type="button" data-arabic="tashkeel-detail" role="menuitem" title="اختيار حركة لكل حرف"><svg aria-hidden="true"><use href="#i-tashkeel"/></svg></button>
+            <button class="am-tbb" type="button" data-arabic="remove-tashkeel" role="menuitem" title="إزالة كل التشكيل من التحديد"><svg aria-hidden="true"><use href="#i-tashkeel"/></svg></button>
+          </div>
+          <div class="am-sep"></div>
+          <div class="am-head">علامات الاتجاه (BiDi)</div>
+          <div class="am-grid">
+            <button class="am-tbb" type="button" data-arabic="bidi-lrm" role="menuitem" title="علامة من اليسار إلى اليمين (LRM)"><svg aria-hidden="true"><use href="#i-bidi"/></svg></button>
+            <button class="am-tbb" type="button" data-arabic="bidi-rlm" role="menuitem" title="علامة من اليمين إلى اليسار (RLM)"><svg aria-hidden="true"><use href="#i-bidi"/></svg></button>
+            <button class="am-tbb" type="button" data-arabic="bidi-lri" role="menuitem" title="عزل من اليسار إلى اليمين (LRI)"><svg aria-hidden="true"><use href="#i-bidi"/></svg></button>
+            <button class="am-tbb" type="button" data-arabic="bidi-rli" role="menuitem" title="عزل من اليمين إلى اليسار (RLI)"><svg aria-hidden="true"><use href="#i-bidi"/></svg></button>
+            <button class="am-tbb" type="button" data-arabic="bidi-fsi" role="menuitem" title="عزل اتجاه أول (FSI)"><svg aria-hidden="true"><use href="#i-bidi"/></svg></button>
+            <button class="am-tbb" type="button" data-arabic="bidi-pdi" role="menuitem" title="إنهاء العزل (PDI)"><svg aria-hidden="true"><use href="#i-bidi"/></svg></button>
+          </div>
+          <div class="am-sep"></div>
+          <div class="am-head">نمط الأرقام</div>
+          <div class="num-toggle">
+            <button class="num-btn" type="button" data-arabic="nums-arabic" role="menuitem" title="أرقام عربية-هندية (٠١٢٣٤٥٦٧٨٩)"><svg aria-hidden="true"><use href="#i-numstyle"/></svg></button>
+            <button class="num-btn" type="button" data-arabic="nums-western" role="menuitem" title="أرقام غربية (0123456789)"><svg aria-hidden="true"><use href="#i-numstyle"/></svg></button>
+          </div>
+          <div class="am-sep"></div>
+          <div class="am-head">المد (Kashida)</div>
+          <div class="am-grid">
+            <button class="am-tbb" type="button" data-arabic="kashida" role="menuitem" title="إدراج كشida بين الحروف"><svg aria-hidden="true"><use href="#i-font-size"/></svg></button>
+          </div>
+          <p class="am-note">تُطبَّق على النص المحدد، أو تُدرج في موضع المؤشر إن لم يكن هناك تحديد.</p>
+        </div>
+      </div>
+    </div>
+    <div class="tb-popover" id="formatPopover" hidden>
+      <div class="pop-head" id="formatPopoverTitle">لون النص</div>
+      <div class="pop-grid" id="formatPopoverGrid"></div>
+      <button class="pop-clear" type="button" id="formatPopoverClear">إزالة التنسيق</button>
+    </div>
+
+    <div class="quick-bar" id="quickBar" role="toolbar" aria-label="شريط وصول سريع">
+      <button class="qb-btn" type="button" data-cmd="bold" title="عريض" aria-label="عريض"><b>B</b></button>
+      <button class="qb-btn" type="button" data-cmd="italic" title="مائل" aria-label="مائل"><i>I</i></button>
+      <button class="qb-btn" type="button" data-cmd="underline" title="تسطير" aria-label="تسطير"><u>U</u></button>
+      <button class="qb-btn" type="button" data-cmd="strikeThrough" title="شطب" aria-label="شطب"><s>S</s></button>
+      <span class="qb-sep" aria-hidden="true"></span>
+      <button class="qb-sw" type="button" data-tc="tc-coral" style="--sw:#C66B3D" title="لون النص: مرجاني" aria-label="لون النص مرجاني"></button>
+      <button class="qb-sw" type="button" data-tc="tc-navy" style="--sw:#16283d" title="لون النص: كحلي" aria-label="لون النص كحلي"></button>
+      <button class="qb-sw" type="button" data-tc="tc-green" style="--sw:#606C38" title="لون النص: أخضر" aria-label="لون النص أخضر"></button>
+      <span class="qb-sep" aria-hidden="true"></span>
+      <button class="qb-sw" type="button" data-hl="hl-yellow" style="--sw:#fff3bf" title="تظليل أصفر" aria-label="تظليل أصفر"></button>
+      <button class="qb-sw" type="button" data-hl="hl-green" style="--sw:#d3f9e5" title="تظليل أخضر" aria-label="تظليل أخضر"></button>
+      <button class="qb-sw" type="button" data-hl="hl-coral" style="--sw:#ffe0d6" title="تظليل مرجاني" aria-label="تظليل مرجاني"></button>
+      <span class="qb-sep" aria-hidden="true"></span>
+      <button class="qb-btn qb-fs" type="button" data-fs-step="down" title="تصغير النص المحدد" aria-label="تصغير النص المحدد">A−</button>
+      <button class="qb-btn qb-fs" type="button" data-fs-step="up" title="تكبير النص المحدد" aria-label="تكبير النص المحدد">A+</button>
+      <span class="qb-sep" aria-hidden="true"></span>
+      <button class="qb-btn qb-clear" type="button" data-cmd="removeFormat" title="إزالة التنسيق" aria-label="إزالة التنسيق">✕</button>
+    </div>
+
+    <button class="reading-exit" type="button" id="readingExit" hidden>خروج من وضع القراءة</button>
+    <div class="canvas-wrap">
+      <div class="ruler" id="pageRuler" hidden role="group" aria-label="مسطرة الصفحة"></div>
+      <div class="canvas" id="docCanvas" data-accent="coral" data-font="md" role="group" aria-label="محتوى المستند"></div>
+      <div class="doc-stats-bar" id="docStatsBar" role="group" aria-label="إحصاءات المستند">
+        <span class="dsb-item"><b id="statWords">0</b> كلمة</span>
+        <span class="dsb-item"><b id="statSections">0</b> قسم</span>
+        <span class="dsb-item"><b id="statPages">0</b> صفحة <span id="statPageSize">A4</span></span>
+        <span class="dsb-item"><b id="statRead">0</b> دقيقة قراءة</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     النوافذ
+     ============================================================ -->
+<dialog id="findDialog" class="find-dialog" aria-label="بحث واستبدال داخل المستند">
+  <div class="find-bar">
+    <svg aria-hidden="true"><use href="#i-search"/></svg>
+    <input type="search" id="findInput" placeholder="ابحث في المستند…" aria-label="كلمة البحث" autocomplete="off" />
+    <span class="find-count" id="findCount">— / —</span>
+    <button type="button" id="findPrev" title="السابق" aria-label="النتيجة السابقة">↑</button>
+    <button type="button" id="findNext" title="التالي" aria-label="النتيجة التالية">↓</button>
+    <button type="button" id="findClose" title="إغلاق" aria-label="إغلاق البحث">×</button>
+  </div>
+  <div class="find-bar find-replace-row">
+    <span class="fr-ico" aria-hidden="true">⇄</span>
+    <input type="text" id="replaceInput" placeholder="استبدل بـ… (اتركه فارغًا للحذف)" aria-label="نص الاستبدال" autocomplete="off" />
+    <button type="button" id="replaceOne" title="استبدال الموضع الحالي">استبدال</button>
+    <button type="button" id="replaceAll" class="find-all" title="استبدال كل المواضع">الكل</button>
+  </div>
+  <div class="find-opts">
+    <label><input type="checkbox" id="findCase" /> مطابقة حالة الأحرف</label>
+    <label><input type="checkbox" id="findWord" /> الكلمة الكاملة</label>
+    <label><input type="checkbox" id="findWild" /> أحرف البدل (Wildcards)</label>
+    <span class="find-hint">^t جدولة · ^p فقرة · Esc إغلاق</span>
+  </div>
+</dialog>
+
+<dialog id="newDocDialog" aria-labelledby="newDocHeading">
+  <form class="dialog-card" id="newDocForm" novalidate>
+    <div class="dialog-head">
+      <div>
+        <h2 id="newDocHeading">مستند جديد</h2>
+        <p>اختر قالبًا وابدأ الكتابة خلال ثوانٍ.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+
+    <div class="template-picker" id="templatePicker" role="radiogroup" aria-label="القالب">
+      <label class="template-option">
+        <input type="radio" name="template" value="blank" checked />
+        <span class="opt-body">
+          <span class="opt-icon"><svg aria-hidden="true"><use href="#i-grid"/></svg></span>
+          <strong>صفحة فارغة</strong>
+          <span>حرية كاملة للبناء.</span>
+        </span>
+      </label>
+      <label class="template-option">
+        <input type="radio" name="template" value="lecture" />
+        <span class="opt-body">
+          <span class="opt-icon"><svg aria-hidden="true"><use href="#i-pen"/></svg></span>
+          <strong>محاضرة</strong>
+          <span>أهداف وشرح وأمثلة.</span>
+        </span>
+      </label>
+      <label class="template-option">
+        <input type="radio" name="template" value="summary" />
+        <span class="opt-body">
+          <span class="opt-icon"><svg aria-hidden="true"><use href="#i-layers"/></svg></span>
+          <strong>ملخص</strong>
+          <span>تركيز وتقليل.</span>
+        </span>
+      </label>
+      <label class="template-option">
+        <input type="radio" name="template" value="exam" />
+        <span class="opt-body">
+          <span class="opt-icon"><svg aria-hidden="true"><use href="#i-help"/></svg></span>
+          <strong>بنك أسئلة</strong>
+          <span>تدريب واختبار.</span>
+        </span>
+      </label>
+      <label class="template-option">
+        <input type="radio" name="template" value="book" />
+        <span class="opt-body">
+          <span class="opt-icon"><svg aria-hidden="true"><use href="#i-book"/></svg></span>
+          <strong>كتاب</strong>
+          <span>فصول ومقدمة.</span>
+        </span>
+      </label>
+    </div>
+
+    <div class="field">
+      <label for="newTitle">عنوان المستند</label>
+      <input id="newTitle" name="title" type="text" maxlength="120" placeholder="مثال: أساسيات الجبر الخطي" required />
+    </div>
+    <div class="field">
+      <label for="newSubtitle">عنوان فرعي <span class="hint">(اختياري)</span></label>
+      <input id="newSubtitle" name="subtitle" type="text" maxlength="160" placeholder="وصف قصير يظهر على الغلاف" />
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="newAuthor">المؤلف</label>
+        <input id="newAuthor" name="author" type="text" maxlength="80" placeholder="اسمك" />
+      </div>
+      <div class="field">
+        <label for="newInstitution">المؤسسة</label>
+        <input id="newInstitution" name="institution" type="text" maxlength="100" placeholder="الجامعة / المدرسة" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="newYear">السنة</label>
+        <input id="newYear" name="year" type="text" maxlength="20" inputmode="numeric" placeholder="2026" />
+      </div>
+      <div class="field">
+        <label for="newAccent">لون الهوية</label>
+        <select id="newAccent" name="accent">
+          <option value="coral">مرجاني</option>
+          <option value="green">أخضر</option>
+          <option value="navy">كحلي</option>
+          <option value="purple">بنفسجي</option>
+          <option value="teal">فيروزي</option>
+          <option value="amber">عنبري</option>
+          <option value="rose">وردي</option>
+          <option value="indigo">نيلي</option>
+          <option value="slate">رمادي</option>
+          <option value="crimson">قرمزي</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="newPageSize">مقاس الصفحة</label>
+        <select id="newPageSize" name="pageSize">
+          <option value="A4">A4 — ٢١٠ × ٢٩٧ مم</option>
+          <option value="A5">A5 — ١٤٨ × ٢١٠ مم</option>
+          <option value="Letter">Letter — ٢١٫٦ × ٢٧٫٩ سم</option>
+          <option value="Legal">Legal — ٢١٫٦ × ٣٥٫٦ سم</option>
+          <option value="B5">B5 — ١٧٦ × ٢٥٠ مم</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="newOrientation">اتجاه الصفحة</label>
+        <select id="newOrientation" name="orientation">
+          <option value="portrait">عمودي</option>
+          <option value="landscape">أفقي</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="submit">
+        <svg aria-hidden="true"><use href="#i-plus"/></svg>
+        إنشاء المستند
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="equationDialog" aria-labelledby="eqHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="eqHeading">إدراج معادلة</h2>
+        <p>اختر معادلة جاهزة أو ابنِ معادلتك بنفسك.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+
+    <div class="eq-presets" id="eqPresets"></div>
+
+    <div class="eq-builder">
+      <h3>بناء معادلة مخصصة</h3>
+      <div class="eq-builder-grid">
+        <div class="field">
+          <label for="eqLeft">الطرف الأول</label>
+          <input id="eqLeft" type="text" value="x" dir="ltr" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="eqOp">العملية</label>
+          <select id="eqOp">
+            <option value="=">=</option>
+            <option value="≈">≈</option>
+            <option value="≠">≠</option>
+            <option value="≤">≤</option>
+            <option value="≥">≥</option>
+            <option value="→">→</option>
+            <option value="∝">∝</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="eqRight">الطرف الثاني</label>
+          <input id="eqRight" type="text" value="y" dir="ltr" autocomplete="off" />
+        </div>
+      </div>
+      <div class="field">
+        <label for="eqShape">شكل المعادلة</label>
+        <select id="eqShape">
+          <option value="plain">سطر واحد</option>
+          <option value="frac">كسر (الطرف الأول بسطًا والثاني مقامًا)</option>
+          <option value="sqrt">جذر للطرف الثاني</option>
+        </select>
+      </div>
+      <div class="eq-builder-actions">
+        <button class="btn btn-soft btn-sm" type="button" id="eqCustomInsert">
+          <svg aria-hidden="true"><use href="#i-plus"/></svg>
+          إدراج المعادلة المخصصة
+        </button>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إغلاق</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="coverImportDialog" aria-labelledby="coverImportHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="coverImportHeading">استيراد غلاف HTML</h2>
+        <p>ارفع ملف غلاف بتنسيق HTML ليُحوَّل إلى قالب غلاف جاهز داخل البرنامج.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="field">
+      <label for="coverNameInput">اسم القالب</label>
+      <input id="coverNameInput" type="text" maxlength="80" placeholder="مثال: غلاف تقني داكن" />
+    </div>
+    <div class="field">
+      <label for="coverHtmlFile">ملف الغلاف (HTML)</label>
+      <input id="coverHtmlFile" type="file" accept=".html,.htm,text/html" />
+      <p class="hint" style="margin-top:6px">يُفضّل ملف بقياس A4 (794×1123 بكسل) وأنماطه CSS داخل الوسم &lt;style&gt; — كما في ملفات الغلاف الجاهزة. الخطوط الخارجية تُحمَّل عند توفر الإنترنت.</p>
+    </div>
+    <div class="field">
+      <label>الأغلفة المستوردة</label>
+      <div id="coverImportList" class="imported-covers-list"></div>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="button" id="coverImportApplyBtn" disabled>
+        <svg aria-hidden="true"><use href="#i-check"/></svg>
+        استيراد القالب
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="tableDialog" aria-labelledby="tableHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="tableHeading">إدراج جدول</h2>
+        <p>حدّد عدد الصفوف والأعمدة، ويمكنك تعديل الخلايا مباشرة.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="table-grid">
+      <div class="field">
+        <label for="tableRows">عدد الصفوف</label>
+        <input id="tableRows" type="number" min="2" max="20" value="4" />
+      </div>
+      <div class="field">
+        <label for="tableCols">عدد الأعمدة</label>
+        <input id="tableCols" type="number" min="2" max="8" value="3" />
+      </div>
+    </div>
+    <label class="check-line">
+      <input id="tableHeader" type="checkbox" checked />
+      الصف الأول صف عناوين
+    </label>
+    <div class="table-grid">
+      <div class="field">
+        <label for="tableStyle">نمط الجدول</label>
+        <select id="tableStyle">
+          <option value="banded">مخطّط (Band)</option>
+          <option value="plain">بسيط</option>
+          <option value="grid">شبكي كامل</option>
+          <option value="minimal">بسيط عصري</option>
+          <option value="bordered">محدّد بإطار</option>
+          <option value="soft">ناعم</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="tableColor">لون الترويسة</label>
+        <select id="tableColor">
+          <option value="navy">كحلي</option>
+          <option value="coral">مرجاني</option>
+          <option value="green">أخضر</option>
+          <option value="purple">بنفسجي</option>
+          <option value="teal">فيروزي</option>
+          <option value="amber">ذهبي</option>
+          <option value="rose">وردي</option>
+          <option value="slate">رمادي</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-grid">
+      <div class="field">
+        <label for="tableAlign">محاذاة الخلايا</label>
+        <select id="tableAlign">
+          <option value="right">يمين</option>
+          <option value="center">وسط</option>
+          <option value="left" dir="ltr">Left</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="tableCaption">عنوان الجدول <span class="hint">(اختياري)</span></label>
+        <input id="tableCaption" type="text" maxlength="90" placeholder="جدول ١: ..." />
+      </div>
+    </div>
+    <label class="check-line">
+      <input id="tableBorders" type="checkbox" checked />
+      إظهار خطوط شبكة الخلايا
+    </label>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="button" id="tableInsertBtn">
+        <svg aria-hidden="true"><use href="#i-table"/></svg>
+        إدراج الجدول
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="formulaDialog" aria-labelledby="formulaHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="formulaHeading">صيغة الجدول</h2>
+        <p>اكتب صيغة مثل <b dir="ltr">=SUM(ABOVE)</b> أو <b dir="ltr">=AVERAGE(B2:B5)</b>، وستُوضع النتيجة في الخلية الحالية.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="field">
+      <label for="formulaInput">الصيغة</label>
+      <input id="formulaInput" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="=SUM(ABOVE)" />
+    </div>
+    <div class="formula-chips" id="formulaChips">
+      <button class="chip" type="button" data-formula="=SUM(ABOVE)">SUM أعلى</button>
+      <button class="chip" type="button" data-formula="=SUM(LEFT)">SUM يسار</button>
+      <button class="chip" type="button" data-formula="=AVERAGE(ABOVE)">AVERAGE أعلى</button>
+      <button class="chip" type="button" data-formula="=AVERAGE(LEFT)">AVERAGE يسار</button>
+      <button class="chip" type="button" data-formula="=COUNT(ABOVE)">COUNT</button>
+      <button class="chip" type="button" data-formula="=MAX(ABOVE)">MAX</button>
+      <button class="chip" type="button" data-formula="=MIN(ABOVE)">MIN</button>
+    </div>
+    <p class="hint" style="margin-top:8px">المدى: ABOVE (أعلى الخلية) · LEFT (يسار الخلية) · مراجع مثل B2 أو B2:B5. الأرقام العربية مقبولة.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="button" id="formulaApplyBtn">إدراج النتيجة</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="toTextDialog" aria-labelledby="toTextHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="toTextHeading">تحويل الجدول إلى نص</h2>
+        <p>اختر الفاصل بين الخلايا؛ كل صف يصبح فقرة مستقلة.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="field">
+      <label for="toTextSep">الفاصل</label>
+      <select id="toTextSep">
+        <option value="tab">علامة جدولة (Tab)</option>
+        <option value="comma">فاصلة (,)</option>
+        <option value="semicolon">فاصلة منقوطة (;)</option>
+        <option value="space">مسافة</option>
+        <option value="newline">سطر جديد داخل الفقرة</option>
+      </select>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="button" id="toTextApplyBtn">تحويل</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="cellPropsDialog" aria-labelledby="cellPropsHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="cellPropsHeading">خصائص الخلية</h2>
+        <p>تُطبَّق على الخلايا المحددة، أو على الخلية الحالية إن لم تحدّد.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="table-grid">
+      <div class="field">
+        <label for="cellMarginSelect">هوامش الخلية</label>
+        <select id="cellMarginSelect">
+          <option value="keep">بلا تغيير</option>
+          <option value="normal">عادية</option>
+          <option value="tight">ضيّقة</option>
+          <option value="wide">واسعة</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="cellDirSelect">اتجاه النص</label>
+        <select id="cellDirSelect">
+          <option value="keep">بلا تغيير</option>
+          <option value="rtl">من اليمين إلى اليسار</option>
+          <option value="ltr">من اليسار إلى اليمين</option>
+        </select>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="button" id="cellPropsApplyBtn">تطبيق</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="charSpacingDialog" aria-labelledby="charSpacingHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="charSpacingHeading">تباعد أحرف مخصص</h2>
+        <p>قيمة التباعد بالنقاط (pt)؛ السالب يقرّب الأحرف والموجب يباعدها.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="field">
+      <label for="charSpacingValue">التباعد (pt)</label>
+      <input id="charSpacingValue" type="number" min="-3" max="12" step="0.1" value="1" />
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="button" id="charSpacingApplyBtn">تطبيق</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="paraSpacingDialog" aria-labelledby="paraSpacingHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="paraSpacingHeading">تباعد فقرة مخصص</h2>
+        <p>المسافة قبل الفقرة وبعدها بالنقاط، مع خيارات الإبقاء مع التالي ومنع الانقسام.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="table-grid">
+      <div class="field">
+        <label for="paraBeforeInput">قبل (pt)</label>
+        <input id="paraBeforeInput" type="number" min="0" max="72" step="0.5" value="10" />
+      </div>
+      <div class="field">
+        <label for="paraAfterInput">بعد (pt)</label>
+        <input id="paraAfterInput" type="number" min="0" max="72" step="0.5" value="10" />
+      </div>
+    </div>
+    <div class="spacing-extra">
+      <label class="check-line"><input id="keepNextBox" type="checkbox" /> حافظ مع الفقرة التالية</label>
+      <label class="check-line"><input id="keepLinesBox" type="checkbox" /> امنع انقسام الفقرة بين الصفحات</label>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="button" id="paraSpacingApplyBtn">تطبيق</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="tashkeelDialog" aria-labelledby="tashkeelHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="tashkeelHeading">التشكيل العربي</h2>
+        <p>اختر حركة لتشكيل الحروف في النص المحدد، أو أضف تشكيلًا تلقائيًا لكل كلمة.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="tashkeel-grid">
+      <button class="tashkeel-chip" type="button" data-haraka="َ" title="فتحة">َ</button>
+      <button class="tashkeel-chip" type="button" data-haraka="ُ" title="ضمة">ُ</button>
+      <button class="tashkeel-chip" type="button" data-haraka="ِ" title="كسرة">ِ</button>
+      <button class="tashkeel-chip" type="button" data-haraka="ّ" title="شدة">ّ</button>
+      <button class="tashkeel-chip" type="button" data-haraka="ْ" title="سكون">ْ</button>
+      <button class="tashkeel-chip" type="button" data-haraka="ً" title="تنوين فتح">ً</button>
+      <button class="tashkeel-chip" type="button" data-haraka="ٌ" title="تنوين ضم">ٌ</button>
+      <button class="tashkeel-chip" type="button" data-haraka="ٍ" title="تنوين كسر">ٍ</button>
+      <button class="tashkeel-chip" type="button" data-haraka="ٰ" title="مدة">ٰ</button>
+      <button class="tashkeel-chip" type="button" data-haraka="ٔ" title="همزة فوق">ٔ</button>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" id="tashkeelAutoBtn">تشكيل تلقائي (آخر حرف في كل كلمة)</button>
+      <button class="btn btn-ghost" type="button" id="tashkeelRemoveBtn">إزالة كل التشكيل</button>
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="button" id="tashkeelApplyBtn">تطبيق على التحديد</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="bidiDialog" aria-labelledby="bidiHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="bidiHeading">علامات الاتجاه (BiDi)</h2>
+        <p>أدرِج علامة Unicode في موضع المؤشر لضبط اتجاه النص部分ات mixte.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="bidi-grid">
+      <button class="bidi-chip" type="button" data-mark="‎" title="LRM — من اليسار إلى اليمين">LRM</button>
+      <button class="bidi-chip" type="button" data-mark="‏" title="RLM — من اليمين إلى اليسار">RLM</button>
+      <button class="bidi-chip" type="button" data-mark="⁦" title="LRI — عزل من اليسار إلى اليمين">LRI</button>
+      <button class="bidi-chip" type="button" data-mark="⁧" title="RLI — عزل من اليمين إلى اليسار">RLI</button>
+      <button class="bidi-chip" type="button" data-mark="⁨" title="FSI — عزل اتجاه أول">FSI</button>
+      <button class="bidi-chip" type="button" data-mark="⁩" title="PDI — إنهاء العزل">PDI</button>
+    </div>
+    <p class="hint" style="margin-top:8px; font-size:11px">تُدرج العلامة في موضع المؤشر داخل القسم النصي.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إغلاق</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="imageDialog" aria-labelledby="imageHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="imageHeading">إدراج صورة</h2>
+        <p>اختر صورة من جهازك؛ ستُحفظ داخل المستند لتعمل دون اتصال.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="field">
+      <label for="imageFile">ملف الصورة</label>
+      <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" />
+      <span class="hint">يُفضّل صورة أقل من ٣ ميجابايت. تُضغط الصور الكبيرة تلقائيًا.</span>
+    </div>
+    <div class="field">
+      <label for="imageAlt">وصف الصورة <span class="hint">(للوصولية)</span></label>
+      <input id="imageAlt" type="text" maxlength="120" placeholder="مثال: رسم يوضح العلاقة بين المتجهات" />
+    </div>
+    <div class="field">
+      <label for="imageCaption">تعليق أسفل الصورة <span class="hint">(اختياري)</span></label>
+      <input id="imageCaption" type="text" maxlength="160" placeholder="شكل ١: …" />
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="imageSize">حجم الصورة</label>
+        <select id="imageSize">
+          <option value="full">عرض كامل</option>
+          <option value="lg">كبيرة</option>
+          <option value="md" selected>متوسطة</option>
+          <option value="sm">صغيرة</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="imageAlign">المحاذاة</label>
+        <select id="imageAlign">
+          <option value="center" selected>في الوسط</option>
+          <option value="right">إلى اليمين</option>
+          <option value="left">إلى اليسار</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="imageFrame">إطار الصورة</label>
+      <select id="imageFrame">
+        <option value="thin" selected>إطار رفيع</option>
+        <option value="none">بدون إطار</option>
+        <option value="shadow">ظل ناعم</option>
+        <option value="round">حواف دائرية</option>
+        <option value="double">مزدوج</option>
+        <option value="paper">بطاقة ورقية</option>
+        <option value="polaroid">بولارويد</option>
+      </select>
+    </div>
+    <div class="image-preview" id="imagePreview" hidden><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" /></div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="button" id="imageInsertBtn">
+        <svg aria-hidden="true"><use href="#i-image"/></svg>
+        إدراج الصورة
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="shapeDialog" aria-labelledby="shapeHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="shapeHeading">إدراج شكل</h2>
+        <p>أضف صناديق وأسهمًا وأشكالًا توضيحية قابلة للكتابة داخلها.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="shape-picker" id="shapePicker" role="radiogroup" aria-label="نوع الشكل">
+      <button class="shape-option active" type="button" data-shape="box" role="radio" aria-checked="true"><span class="shape-preview"></span>مستطيل</button>
+      <button class="shape-option" type="button" data-shape="round" role="radio" aria-checked="false"><span class="shape-preview round"></span>زوايا ناعمة</button>
+      <button class="shape-option" type="button" data-shape="circle" role="radio" aria-checked="false"><span class="shape-preview circle"></span>دائرة</button>
+      <button class="shape-option" type="button" data-shape="arrow" role="radio" aria-checked="false"><span class="shape-preview arrow"></span>سهم</button>
+      <button class="shape-option" type="button" data-shape="line" role="radio" aria-checked="false"><span class="shape-preview line"></span>خط</button>
+      <button class="shape-option" type="button" data-shape="triangle" role="radio" aria-checked="false"><span class="shape-preview triangle"></span>مثلث</button>
+      <button class="shape-option" type="button" data-shape="star" role="radio" aria-checked="false"><span class="shape-preview star"></span>نجمة</button>
+    </div>
+    <div class="field">
+      <label for="shapeText">النص داخل الشكل <span class="hint">(اختياري)</span></label>
+      <input id="shapeText" type="text" maxlength="120" placeholder="اكتب نصًا قصيرًا أو اتركه فارغًا" />
+    </div>
+    <div class="field">
+      <label for="shapeColor">لون الشكل</label>
+      <select id="shapeColor">
+        <option value="coral">مرجاني</option>
+        <option value="green">أخضر</option>
+        <option value="navy" selected>كحلي</option>
+        <option value="purple">بنفسجي</option>
+        <option value="amber">عنبري</option>
+        <option value="rose">وردي</option>
+      </select>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="button" id="shapeInsertBtn">
+        <svg aria-hidden="true"><use href="#i-shapes"/></svg>
+        إدراج الشكل
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="symbolDialog" aria-labelledby="symbolHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="symbolHeading">الرموز العلمية</h2>
+        <p>انقر رمزًا لإدراجه في موضع المؤشر داخل القسم.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="symbol-tabs" id="symbolTabs">
+      <button class="symbol-tab active" type="button" data-cat="math">رياضيات</button>
+      <button class="symbol-tab" type="button" data-cat="physics">فيزياء</button>
+      <button class="symbol-tab" type="button" data-cat="chem">كيمياء</button>
+      <button class="symbol-tab" type="button" data-cat="greek">يونانية</button>
+      <button class="symbol-tab" type="button" data-cat="set">مجموعات</button>
+      <button class="symbol-tab" type="button" data-cat="units">وحدات</button>
+    </div>
+    <div class="symbol-grid" id="symbolGrid"></div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إغلاق</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="noteDialog" aria-labelledby="noteHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="noteHeading">إدراج ملاحظة</h2>
+        <p>اختر نوع الملاحظة وأضف نصًا توضيحيًا مميزًا.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="note-kind-grid" id="noteKindGrid">
+      <button class="note-kind active" type="button" data-kind="info"><span class="nk-icon">ℹ</span>معلومة</button>
+      <button class="note-kind" type="button" data-kind="tip"><span class="nk-icon">★</span>نصيحة</button>
+      <button class="note-kind" type="button" data-kind="warn"><span class="nk-icon">⚠</span>تنبيه</button>
+      <button class="note-kind" type="button" data-kind="danger"><span class="nk-icon">✖</span>خطأ شائع</button>
+      <button class="note-kind" type="button" data-kind="idea"><span class="nk-icon">✦</span>فكرة</button>
+    </div>
+    <div class="field">
+      <label for="noteTitle">عنوان الملاحظة <span class="hint">(اختياري)</span></label>
+      <input id="noteTitle" type="text" maxlength="60" placeholder="مثال: تذكير مهم" />
+    </div>
+    <div class="field">
+      <label for="noteBody">نص الملاحظة</label>
+      <textarea id="noteBody" rows="3" maxlength="500" placeholder="اكتب نص الملاحظة هنا…"></textarea>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="button" id="noteInsertBtn">
+        <svg aria-hidden="true"><use href="#i-alert"/></svg>
+        إدراج الملاحظة
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="problemDialog" aria-labelledby="problemHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="problemHeading">مسألة علمية محلولة</h2>
+        <p>أدخل المسألة بتقسيم أكاديمي منظم: المعطيات، المطلوب، القانون، ثم الحل.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="field">
+      <label for="problemGiven">المعطيات</label>
+      <textarea id="problemGiven" rows="2" maxlength="400" placeholder="مثال: كتلة الجسم m = 2 kg، السرعة v = 3 m/s"></textarea>
+    </div>
+    <div class="field">
+      <label for="problemRequired">المطلوب</label>
+      <input id="problemRequired" type="text" maxlength="160" placeholder="مثال: إيجاد الطاقة الحركية" />
+    </div>
+    <div class="field">
+      <label for="problemLaw">القانون / العلاقة</label>
+      <input id="problemLaw" type="text" maxlength="200" placeholder="مثال: E = ½ m v²" dir="ltr" />
+    </div>
+    <div class="field">
+      <label for="problemSolution">الحل / الخطوات</label>
+      <textarea id="problemSolution" rows="3" maxlength="600" placeholder="اكتب خطوات الحل هنا…"></textarea>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="button" id="problemInsertBtn">
+        <svg aria-hidden="true"><use href="#i-pen"/></svg>
+        إدراج المسألة
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="qaDialog" aria-labelledby="qaHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="qaHeading">إدراج سؤال وجواب</h2>
+        <p>أضف سؤالًا بتصميم أكاديمي مميز. يُرقَّم كل سؤال تلقائيًا (س١، س٢، س٣…) ويُعاد الترقيم عند الحذف أو الإضافة.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="qa-toolbar" id="qaToolbar" role="toolbar" aria-label="تنسيق السؤال والجواب">
+      <button class="qa-tb" type="button" data-qacmd="bold" title="عريض" aria-label="عريض"><b>B</b></button>
+      <button class="qa-tb" type="button" data-qacmd="italic" title="مائل" aria-label="مائل"><i>I</i></button>
+      <button class="qa-tb" type="button" data-qacmd="underline" title="تسطير" aria-label="تسطير"><u>U</u></button>
+      <button class="qa-tb" type="button" data-qacmd="strikeThrough" title="شطب" aria-label="شطب"><s>S</s></button>
+      <span class="qa-tb-sep" aria-hidden="true"></span>
+      <button class="qa-tb" type="button" data-qacmd="insertOrderedList" title="ترقيم (إضافة/إزالة)" aria-label="إضافة ترقيم أو إزالته">ترقيم</button>
+      <select class="qa-tb-select" id="qaListStyle" title="أسلوب الترقيم" aria-label="أسلوب الترقيم">
+        <option value="arabic-indic">١. ٢. ٣.</option>
+        <option value="arabic-letter">أ. ب. ج.</option>
+        <option value="arabic-word">أولاً، ثانياً، ثالثاً</option>
+        <option value="lower-roman">i. ii. iii.</option>
+        <option value="decimal">1. 2. 3.</option>
+      </select>
+      <button class="qa-tb" type="button" data-qacmd="insertUnorderedList" title="قائمة نقطية" aria-label="قائمة نقطية">نقاط</button>
+      <span class="qa-tb-sep" aria-hidden="true"></span>
+      <button class="qa-tb" type="button" data-qacmd="removeFormat" title="إزالة التنسيق" aria-label="إزالة التنسيق">✕</button>
+    </div>
+    <div class="field">
+      <label id="qaQuestionLabel">السؤال</label>
+      <div id="qaQuestion" class="qa-rich" contenteditable="true" role="textbox" aria-labelledby="qaQuestionLabel" aria-multiline="true" data-placeholder="اكتب السؤال هنا…"></div>
+    </div>
+    <div class="field">
+      <label id="qaAnswerLabel">الإجابة</label>
+      <div id="qaAnswer" class="qa-rich" contenteditable="true" role="textbox" aria-labelledby="qaAnswerLabel" aria-multiline="true" data-placeholder="اكتب الإجابة هنا… ثم استخدم زر «ترقيم» لإضافة نقاط مرقمة."></div>
+      <p class="hint" style="margin-top:6px">اختر الحقل ثم استخدم شريط الأدوات أعلاه، واضغط «ترقيم» لتحويل السطور إلى نقاط مرقمة. استخدم <b>Tab</b> لتداخل البند و<b>Shift+Tab</b> لإرجاعه.</p>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="button" id="qaInsertBtn">
+        <svg aria-hidden="true"><use href="#i-help"/></svg>
+        <span id="qaInsertLabel">إدراج السؤال</span>
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="coverDesignDialog" aria-labelledby="coverDesignHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="coverDesignHeading">تصميم صفحة الغلاف</h2>
+        <p>تحكم بتخطيط الغلاف وعناصره وشكله العام.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="field">
+      <label for="coverTemplate">قالب الغلاف الأمامي</label>
+      <select id="coverTemplate">
+        <option value="soft">ناعم — أنماط التخطيط</option>
+        <option value="tech">تقني داكن — جاهز للطباعة</option>
+        <option value="custom">مخصص — ملف HTML مستورد</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="customCoverSel">الغلاف المستورد</label>
+      <div class="cover-import-row">
+        <select id="customCoverSel" style="flex:1">
+          <option value="">— لا يوجد غلاف مستورد بعد —</option>
+        </select>
+        <button class="mini-btn" type="button" id="importCoverBtn" title="استيراد ملف غلاف HTML" aria-label="استيراد ملف غلاف HTML">
+          <svg aria-hidden="true"><use href="#i-upload"/></svg>
+        </button>
+      </div>
+      <p class="hint" style="margin-top:6px">ارفع ملف غلاف بتنسيق HTML (يُفضّل بقياس A4 — 794×1123 بكسل). يُحفظ داخل البرنامج ويظهر في القائمة لجميع المشاريع.</p>
+    </div>
+    <div class="field">
+      <label for="coverLayout">نمط التخطيط <span class="hint">(للقالب الناعم)</span></label>
+      <select id="coverLayout">
+        <option value="classic">كلاسيكي</option>
+        <option value="modern">حديث</option>
+        <option value="academic">أكاديمي</option>
+        <option value="minimal">بسيط</option>
+        <option value="banner">لافتة</option>
+        <option value="editorial">تحريري</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="backTemplate">قالب الغلاف الخلفي</label>
+      <select id="backTemplate">
+        <option value="tech">تقني داكن — مع المميزات</option>
+        <option value="soft">ناعم فاتح</option>
+      </select>
+      <p class="hint" style="margin-top:6px">فعّل «صفحة الغلاف الخلفي» من اللوحة الجانبية أولًا؛ وتُحرَّر نصوصه مباشرة على الصفحة.</p>
+    </div>
+    <div class="field">
+      <label>عناصر الغلاف</label>
+      <div class="check-col" id="coverElementsChecks"></div>
+      <p class="hint" style="margin-top:6px">نصيحة: مرّر المؤشر فوق أي عنصر في الغلاف داخل المحرر لتظهر أدواته (↑ أعلى، ↓ أسفل، ✕ إخفاء) — والإخفاء هنا يطابق إلغاء التحديد.</p>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="button" id="coverDesignApplyBtn">
+        <svg aria-hidden="true"><use href="#i-check"/></svg>
+        تطبيق التصميم
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="referenceDialog" aria-labelledby="refHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="refHeading">إدراج حاشية أو مرجع</h2>
+        <p>تُرقَّم الحواشي والتسميات تلقائيًا، وتُحدَّث المراجع المتقاطعة عند أي تعديل.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="field">
+      <label for="refType">النوع</label>
+      <select id="refType">
+        <option value="footnote">حاشية سفلية</option>
+        <option value="endnote">حاشية نهائية</option>
+        <option value="figure">تسمية شكل</option>
+        <option value="table">تسمية جدول</option>
+        <option value="xref">مرجع متقاطع</option>
+      </select>
+    </div>
+    <div class="field" id="refTextField">
+      <label for="refText">النص</label>
+      <textarea id="refText" rows="3" placeholder="اكتب نص الحاشية أو التسمية…"></textarea>
+    </div>
+    <div class="field" id="refTargetField" hidden>
+      <label for="refTarget">الهدف</label>
+      <select id="refTarget"></select>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="button" id="refInsertBtn">إدراج</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="commentDialog" aria-labelledby="commentHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="commentHeading">إضافة تعليق</h2>
+        <p>سيُربط التعليق بالنص المحدد ويمكن الوصول إليه من لوحة المراجعة.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="field"><label for="commentText">نص التعليق</label><textarea id="commentText" rows="4" placeholder="اكتب ملاحظتك…"></textarea></div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-primary" type="button" id="commentAddBtn">إضافة التعليق</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="reviewDialog" class="review-dialog" aria-labelledby="reviewHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="reviewHeading">لوحة المراجعة</h2>
+        <p>التعليقات، سجل التغييرات، وقبول أو رفض التعديلات ومقارنة النسخ.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="review-tabs" role="tablist">
+      <button class="review-tab" type="button" data-review-tab="comments" aria-selected="true">التعليقات</button>
+      <button class="review-tab" type="button" data-review-tab="revisions" aria-selected="false">التغييرات</button>
+    </div>
+    <div class="review-list" id="reviewComments"></div>
+    <div class="review-list" id="reviewRevisions" hidden></div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إغلاق</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="spellDialog" class="review-dialog" aria-labelledby="spellHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="spellHeading">التدقيق الإملائي العربي</h2>
+        <p>يقترح تصحيح الكلمات باستخدام قاموس مدمج وقاموسك الشخصي، بلا اتصال بالإنترنت.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dialog-actions" style="justify-content:flex-start">
+      <button class="btn btn-primary" type="button" id="spellRunBtn">فحص المستند</button>
+      <button class="mini-btn" type="button" id="spellGrammarBtn">فحص نحوي</button>
+      <input class="mini-input" type="text" id="spellAddInput" placeholder="أضف كلمة للقاموس الشخصي" aria-label="كلمة جديدة للقاموس" />
+      <button class="mini-btn" type="button" id="spellAddBtn">إضافة</button>
+    </div>
+    <div class="review-list" id="spellList" style="margin-top:12px"><div class="review-empty">اضغط «فحص المستند» للبدء.</div></div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إغلاق</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="stylesDialog" aria-labelledby="stylesHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="stylesHeading">معرض الأنماط</h2>
+        <p>طبّق نمطًا جاهزًا على الفقرة أو العنصر الذي يحتوي المؤشر.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="styles-grid" id="stylesGrid">
+      <button class="style-card" type="button" data-style="h2"><b>عنوان رئيسي</b><small>Heading 1</small></button>
+      <button class="style-card" type="button" data-style="h3"><b>عنوان فرعي</b><small>Heading 2</small></button>
+      <button class="style-card" type="button" data-style="p"><b>فقرة عادية</b><small>Normal</small></button>
+      <button class="style-card" type="button" data-style="blockquote"><b>اقتباس</b><small>Quote</small></button>
+      <button class="style-card" type="button" data-style="callout"><b>ملاحظة بارزة</b><small>Callout</small></button>
+      <button class="style-card" type="button" data-style="note"><b>تنبيه</b><small>Note</small></button>
+      <button class="style-card" type="button" data-style="h4"><b>عنوان ٤</b><small>Heading 4</small></button>
+      <button class="style-card" type="button" data-style="h5"><b>عنوان ٥</b><small>Heading 5</small></button>
+      <button class="style-card" type="button" data-style="h6"><b>عنوان ٦</b><small>Heading 6</small></button>
+      <button class="style-card" type="button" data-style="h7"><b>عنوان ٧</b><small>Heading 7</small></button>
+      <button class="style-card" type="button" data-style="h8"><b>عنوان ٨</b><small>Heading 8</small></button>
+      <button class="style-card" type="button" data-style="h9"><b>عنوان ٩</b><small>Heading 9</small></button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="commandDialog" class="command-dialog" aria-labelledby="commandHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="commandHeading">لوحة الأوامر</h2>
+        <p>ابحث عن أي أداة أو إجراء ثم اضغط Enter.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <input class="command-input" id="commandInput" type="search" placeholder="ابحث: حفظ، جدول، تصدير PDF…" aria-label="البحث في الأوامر" autocomplete="off" />
+    <div class="command-list" id="commandList" role="listbox" aria-label="الأوامر"></div>
+  </div>
+</dialog>
+
+<dialog id="confirmDialog" aria-labelledby="confirmHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="confirmHeading">تأكيد</h2>
+        <p id="confirmText"></p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إلغاء"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      <button class="btn btn-danger" type="button" id="confirmOk">تأكيد</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="watermarkDialog" aria-labelledby="watermarkHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="watermarkHeading">العلامة المائية</h2>
+        <p>تظهر في جميع الصفحات بما فيها الغلاف. اضبط النوع والحجم والشفافية والموضع.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="field">
+      <label for="wmType">نوع العلامة</label>
+      <select id="wmType">
+        <option value="none" selected>بدون علامة</option>
+        <option value="text">نص مائي</option>
+        <option value="image">صورة مائية</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="wmLayer">طبقة العلامة</label>
+      <select id="wmLayer">
+        <option value="front" selected>أمام المحتوى (ظاهرة دائمًا)</option>
+        <option value="behind">خلف المحتوى (تحت النصوص والأشكال)</option>
+      </select>
+    </div>
+    <div class="field" id="wmTextGroup" hidden>
+      <label for="wmText">النص المائي</label>
+      <input id="wmText" type="text" maxlength="60" placeholder="مثال: نسخة أصلية" />
+    </div>
+    <div id="wmImageGroup" hidden>
+      <label class="check-line" for="wmFile" style="cursor:pointer">اختر صورة (PNG أو JPG)</label>
+      <input id="wmFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+      <div class="image-preview" id="wmPreview" hidden><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" /></div>
+    </div>
+    <div class="table-grid">
+      <div class="field">
+        <label for="wmSize">الحجم <span id="wmSizeVal" class="hint"></span></label>
+        <input id="wmSize" type="range" min="20" max="300" value="90" />
+      </div>
+      <div class="field">
+        <label for="wmOpacity">الشفافية <span id="wmOpacityVal" class="hint"></span></label>
+        <input id="wmOpacity" type="range" min="5" max="100" value="15" />
+      </div>
+    </div>
+    <div class="table-grid">
+      <div class="field">
+        <label for="wmRotation">الميلان <span id="wmRotationVal" class="hint"></span></label>
+        <input id="wmRotation" type="range" min="-90" max="90" value="-30" />
+      </div>
+      <div class="field">
+        <label for="wmColor">لون النص المائي</label>
+        <input id="wmColor" class="mini-color" type="color" value="#16283d" aria-label="لون العلامة المائية" />
+      </div>
+    </div>
+    <div class="field">
+      <label>الموضع</label>
+      <div class="wm-pos-grid" id="wmPosGrid">
+        <button class="wm-pos" type="button" data-pos="top-right" aria-label="أعلى اليمين"></button>
+        <button class="wm-pos" type="button" data-pos="top-center" aria-label="أعلى الوسط"></button>
+        <button class="wm-pos" type="button" data-pos="top-left" aria-label="أعلى اليسار"></button>
+        <button class="wm-pos" type="button" data-pos="mid-right" aria-label="وسط اليمين"></button>
+        <button class="wm-pos" type="button" data-pos="center" aria-label="الوسط"></button>
+        <button class="wm-pos" type="button" data-pos="mid-left" aria-label="وسط اليسار"></button>
+        <button class="wm-pos" type="button" data-pos="bottom-right" aria-label="أسفل اليمين"></button>
+        <button class="wm-pos" type="button" data-pos="bottom-center" aria-label="أسفل الوسط"></button>
+        <button class="wm-pos" type="button" data-pos="bottom-left" aria-label="أسفل اليسار"></button>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" id="wmRemoveBtn">إزالة العلامة</button>
+      <button class="btn btn-primary" type="button" id="wmApplyBtn">تطبيق على كل الصفحات</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="sizeDialog" aria-labelledby="sizeHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="sizeHeading">العرض والارتفاع</h2>
+        <p>اسحب المقبض الدائري في زاوية العنصر للتحجيم الحر بالعرض والارتفاع معًا، أو اضبط المقاس بدقة هنا.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="table-grid">
+      <div class="field">
+        <label for="szWidth">العرض (أفقي) <span id="szWidthVal" class="hint"></span></label>
+        <div class="size-stepper">
+          <button type="button" data-sz="w-" aria-label="تقليل العرض">−</button>
+          <input id="szWidth" type="number" min="40" max="4000" step="10" inputmode="numeric" aria-label="عرض العنصر بالبكسل" />
+          <button type="button" data-sz="w+" aria-label="زيادة العرض">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="szHeight">الارتفاع (عمودي) <span id="szHeightVal" class="hint"></span></label>
+        <div class="size-stepper">
+          <button type="button" data-sz="h-" aria-label="تقليل الارتفاع">−</button>
+          <input id="szHeight" type="number" min="24" max="4000" step="10" inputmode="numeric" aria-label="ارتفاع العنصر بالبكسل" />
+          <button type="button" data-sz="h+" aria-label="زيادة الارتفاع">+</button>
+        </div>
+      </div>
+    </div>
+    <p class="size-hint">الصور والأشكال تأخذ الارتفاع المحدد تمامًا، والصناديق النصية والجداول تأخذ حدًّا أدنى فلا يُقتطع المحتوى. القيم بالبكسل عند تكبير ١٠٠٪.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" id="szReset">إعادة الضبط</button>
+      <button class="btn btn-primary" type="button" data-close>تم</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="preview-dialog" id="previewDialog" aria-labelledby="previewHeading">
+  <div class="preview-shell">
+    <div class="preview-bar">
+      <span class="preview-title" id="previewHeading">معاينة المستند</span>
+      <span class="hint">هكذا سيظهر عند الطباعة</span>
+      <button class="btn btn-ghost btn-sm" type="button" id="previewPrintBtn">
+        <svg aria-hidden="true"><use href="#i-printer"/></svg>
+        طباعة
+      </button>
+      <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="preview-scroll" id="previewScroll"></div>
+  </div>
+</dialog>
+
+<div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden />
+<input type="file" id="docxFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
+
+<!-- شريط تقدم تنزيل التحديث (يعمل في نسخة سطح المكتب فقط) -->
+<button id="updateBanner" type="button" aria-label="فتح مركز التحديثات" hidden>
+  <svg aria-hidden="true"><use href="#i-download"/></svg>
+  <span class="ub-body">
+    <span id="updateBannerText"></span>
+    <span class="ub-bar" aria-hidden="true"><span class="ub-fill" id="updateBannerFill"></span></span>
+  </span>
+  <span class="ub-cta">عرض</span>
+</button>
+
+<!-- إشعار تحديث جديد (نسخة سطح المكتب فقط) -->
+<div id="updatePrompt" role="status" aria-live="polite" aria-labelledby="upTitle" hidden>
+  <span class="up-icon" aria-hidden="true"><svg><use href="#i-download"/></svg></span>
+  <span class="up-copy">
+    <strong id="upTitle">تحديث جديد متاح لمِداد</strong>
+    <span id="upVersion">يتوفر إصدار أحدث — افتح مركز التحديثات.</span>
+  </span>
+  <span class="up-actions">
+    <button class="btn btn-sm btn-navy" type="button" id="upOpenBtn">عرض التحديث</button>
+    <button class="btn btn-sm btn-ghost" type="button" id="upLaterBtn">لاحقًا</button>
+    <button class="up-close" type="button" id="upIgnoreBtn" aria-label="تجاهل هذا التحديث" title="تجاهل هذا التحديث">✕</button>
+  </span>
+</div>
+
+<!-- مركز التحديثات: فحص + تفاصيل + تنزيل + تثبيت -->
+<dialog id="updateDialog" class="update-dialog" aria-labelledby="updHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="updHeading">مركز التحديثات</h2>
+        <p>تحميل أحدث إصدار من مِداد وتثبيته داخل البرنامج.</p>
+      </div>
+      <button class="dialog-close" type="button" id="updCloseX" aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+
+    <div class="upd-versions">
+      <div class="upd-ver">
+        <span>الإصدار الحالي</span>
+        <b id="updCurrent">—</b>
+      </div>
+      <span class="upd-arrow" aria-hidden="true">←</span>
+      <div class="upd-ver is-new" id="updNewWrap" hidden>
+        <span>الإصدار الجديد</span>
+        <b id="updNew">—</b>
+      </div>
+    </div>
+
+    <div class="upd-state" id="updState" data-state="idle" role="status" aria-live="polite">
+      <span class="upd-dot" aria-hidden="true"></span>
+      <span class="upd-state-copy">
+        <strong id="updStateTitle">تحقّق من وجود تحديث</strong>
+        <span id="updStateText">اضغط «فحص التحديثات» لعرض أحدث إصدار.</span>
+      </span>
+    </div>
+
+    <div class="upd-progress" id="updProgress" hidden>
+      <div class="upd-bar" aria-hidden="true"><div class="upd-fill" id="updFill"></div></div>
+      <div class="upd-meta">
+        <span>التقدّم: <b id="updPercent">٠٪</b></span>
+        <span id="updSize">—</span>
+        <span id="updSpeed">—</span>
+        <span id="updEta">—</span>
+      </div>
+    </div>
+
+    <div class="upd-notes" id="updNotesWrap" hidden>
+      <h3>ما الجديد في هذا الإصدار</h3>
+      <div class="upd-notes-body" id="updNotes"></div>
+    </div>
+
+    <p class="upd-hint" id="updHint" hidden></p>
+
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" id="updReleasesBtn">صفحة الإصدارات</button>
+      <button class="btn btn-ghost" type="button" id="updLaterBtn">لاحقًا</button>
+      <button class="btn btn-ghost" type="button" id="updSecondaryBtn" hidden>تثبيت عند الإغلاق</button>
+      <button class="btn btn-primary" type="button" id="updActionBtn">فحص التحديثات</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- عن مِداد وحقوق المبرمج -->
+<dialog id="creditsDialog" class="credits-dialog" aria-labelledby="creditsHeading">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="creditsHeading">عن مِداد وحقوق المبرمج</h2>
+        <p>معلومات البرنامج والتطوير والحقوق.</p>
+      </div>
+      <button class="dialog-close" type="button" id="creditsCloseX" aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="credits-top">
+      <span class="credits-mark" aria-hidden="true">م</span>
+      <div>
+        <h3>مِداد ستوديو</h3>
+        <p>استوديو تأليف الملازم والكتب الدراسية</p>
+      </div>
+    </div>
+    <div class="credits-list">
+      <div class="credits-row"><span>الإصدار</span><b id="creditsVersion">1.1.0</b></div>
+      <div class="credits-row"><span>المطوّر</span><strong>zulf96</strong></div>
+      <div class="credits-row"><span>التقنية</span><strong>HTML5 · Electron — يعمل دون اتصال</strong></div>
+    </div>
+    <p class="credits-rights">© ٢٠٢٦ جميع الحقوق محفوظة. حُقوق المبرمج والتصميم والتطوير لهذا البرنامج محفوظة لمطوّره «zulf96».</p>
+    <a class="credits-link" href="https://github.com/zulf96/midad" target="_blank" rel="noopener noreferrer">صفحة المشروع على GitHub <svg aria-hidden="true" style="width:13px;height:13px"><use href="#i-chevron-right"/></svg></a>
+    <p class="credits-note">تُحفظ مشاريعك على جهازك فقط. لا تُرسل بياناتك إلى أي خادم.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" id="creditsCheckBtn">
+        <svg aria-hidden="true"><use href="#i-download"/></svg> التحقق من التحديثات
+      </button>
+      <button class="btn btn-navy" type="button" id="creditsCloseBtn">إغلاق</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- شريحة اللصق بعد نسخ عنصر -->
+<button id="pasteChip" type="button" hidden>
+  <svg aria-hidden="true"><use href="#i-copy"/></svg>
+  <span>لصق</span>
+</button>
+
+<script id="appCode"></script>
+</body>
+</html>

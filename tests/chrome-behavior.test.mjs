@@ -1,0 +1,109 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const root = new URL('..', import.meta.url).pathname;
+const html = readFileSync(root + 'midad-app.html', 'utf8');
+const script = html.slice(html.indexOf('<script id="appCode">'), html.indexOf('</script>', html.indexOf('<script id="appCode">')));
+
+test('no duplicate visible headers', () => {
+  assert.ok(html.includes('body[data-view="library"] #editorHeader{ display:none !important; }'));
+  assert.ok(html.includes('body[data-view="editor"] #libraryHeader{ display:none !important; }'));
+});
+
+test('top menu strip removed and quick actions present', () => {
+  assert.ok(!html.includes('id="menuStrip"'));
+  assert.ok(html.includes("getElementById('menuLegacy')"));
+  assert.ok(html.includes("className = 'quick-actions'"));
+  assert.ok(html.includes('qa-group'));
+  assert.ok(html.includes('data-qa-target'));
+});
+
+test('format bar and tool groups present', () => {
+  assert.match(html, /id="formatBar"/);
+  assert.match(html, /data-group-trigger/);
+  assert.match(html, /class="tool-flyout"/);
+});
+
+test('tool panel has a visible scrollbar', () => {
+  const css = readFileSync(root + 'styles/simple.css', 'utf8');
+  assert.ok(css.includes('scrollbar-width:thin; scrollbar-color:var(--ui-accent) transparent;'));
+  assert.ok(css.includes('.editor-toolbar::-webkit-scrollbar{ width:8px; }'));
+});
+
+test('tool sidebar shows all tools as a full panel', () => {
+  const css = readFileSync(root + 'styles/simple.css', 'utf8');
+  assert.ok(css.includes('width:230px !important'));
+  assert.ok(css.includes('.editor-toolbar .tool-flyout{'));
+  assert.ok(css.includes('display:block !important; position:static !important'));
+  assert.ok(css.includes('padding-inline-start:0 !important'));
+  assert.ok(css.includes('body.tools-open .editor-toolbar{ transform:none; }'));
+  const js = readFileSync(root + 'src/ui/bars.js', 'utf8');
+  assert.ok(js.includes('toolsToggleBtn'));
+  const html = readFileSync(root + 'midad-app.html', 'utf8');
+  assert.ok(html.includes('width:230px !important'));
+});
+
+test('page centers and zoom uses css variable', () => {
+  const css = readFileSync(root + 'styles/simple.css', 'utf8');
+  assert.ok(css.includes('.canvas{ display:flex !important; flex-direction:column; width:min(var(--page-w,794px),100%) !important; margin:0 !important; }'));
+  assert.ok(css.includes('justify-content:center !important'));
+  assert.ok(css.includes('width:calc(var(--page-w,794px) * var(--doc-zoom,1)) !important'));
+  assert.ok(css.includes('body[data-zoom="1"] .paper{ width:min(var(--page-w,794px),100%) !important; }'));
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  assert.ok(app.includes("setProperty('--doc-zoom'"));
+  assert.ok(!app.includes('docCanvas.style.zoom'));
+});
+
+test('print hides all chrome', () => {
+  const css = readFileSync(root + 'styles/simple.css', 'utf8');
+  const block = css.slice(css.indexOf('@media print{'), css.lastIndexOf('}'));
+  assert.ok(block.includes('.format-bar'));
+  assert.ok(block.includes('.menu-strip'));
+  assert.ok(block.includes('.doc-stats-bar'));
+  assert.ok(block.includes('.canvas{ zoom:1 !important'));
+});
+
+test('quick access bar floats', () => {
+  const css = readFileSync(root + 'styles/simple.css', 'utf8');
+  const block = css.slice(css.indexOf('.format-bar{'), css.indexOf('}', css.indexOf('.format-bar{')));
+  assert.ok(block.includes('left:50%'));
+  assert.ok(block.includes('transform:translateX(-50%)'));
+  assert.ok(block.includes('border-radius:999px'));
+  assert.ok(block.includes('box-shadow:0 8px 22px'));
+  assert.ok(block.includes('bottom:var(--quick-bottom)'));
+  assert.ok(block.includes('height:var(--fmt-h)'));
+  const swatch = css.slice(css.indexOf('.format-bar button.fb-sw{'), css.indexOf('}', css.indexOf('.format-bar button.fb-sw{')));
+  assert.ok(swatch.includes('aspect-ratio:1 / 1'));
+  assert.ok(swatch.includes('border-radius:50%'));
+  const html = readFileSync(root + 'midad-app.html', 'utf8');
+  assert.ok(html.includes('transform:translateX(-50%)'));
+  assert.ok(html.includes('border-radius:999px'));
+});
+
+test('no AI-looking icons remain', () => {
+  const tpl = readFileSync(root + 'template.html', 'utf8');
+  assert.ok(!tpl.includes('i-sparkle'));
+  assert.ok(!tpl.includes('M11.017'));
+  assert.ok(tpl.includes('id="i-proof"'));
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  assert.ok(!app.includes('i-sparkle'));
+});
+
+test('document settings button present', () => {
+  const js = readFileSync(root + 'src/ui/settings.js', 'utf8');
+  assert.ok(js.includes('settingsToggleBtn'));
+  assert.ok(js.includes('إعدادات المستند'));
+  const html = readFileSync(root + 'midad-app.html', 'utf8');
+  assert.ok(html.includes('settingsToggleBtn'));
+});
+
+test('delegated handlers present in built script', () => {
+  assert.ok(script.includes('initQuickActions'));
+  assert.ok(script.includes('initFormatBar'));
+  assert.ok(script.includes('groupToolbarTools'));
+});
+
+test('visual checklist committed', () => {
+  assert.ok(readFileSync(root + 'tests/visual-checklist.md', 'utf8').includes('المحرر'));
+});
