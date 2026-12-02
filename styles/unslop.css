@@ -1,0 +1,31 @@
+/* unslop-anything: إزالة الزخرفة المولّدة مع الحفاظ على هوية مِداد */
+:root{ --surface-flat:#f8f5ee; --surface-ink:#16283d; }
+
+/* tabel themes: flat Organic surfaces instead of purple/rose gradients */
+.doc-table.tbl-purple th{ background:#3F4D2B !important; }
+.doc-table.tbl-rose th{ background:#A05029 !important; }
+
+/* no decorative lift on controls */
+.btn:hover{ transform:none !important; }
+.btn:active{ transform:none !important; }
+.eq-preset:hover{ transform:none !important; }
+.tbb:active{ transform:none !important; }
+.doc-card:hover{ transform:none !important; }
+
+/* opaque content surfaces */
+.lib-hero,.doc-card,.template-card,.dialog-card,.toast,.tb-popover,.tool-flyout{
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+
+/* meaningful status only: save indicator uses text, no pulsing dot */
+.save-state[data-state="saving"] i{ animation:none !important; }
+.save-state i{ display:none !important; }
+.save-state span{ display:inline !important; }
+
+/* flat shadows, no glow */
+.lib-hero,.doc-card,.template-card{ box-shadow:0 6px 20px rgba(22,40,61,.08) !important; }
+.paper{ box-shadow:0 8px 26px rgba(0,0,0,.1) !important; }
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{ animation:none !important; transition:none !important; }
+}

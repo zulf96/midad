@@ -1,0 +1,83 @@
+/* هوية Organic: رمال وشوفان وطين ومغرة وطحلب — الواجهة فقط */
+:root{
+  --surface-sand:#E8DCC7;
+  --oat:#D4B895;
+  --clay:#C66B3D;
+  --clay-deep:#A05029;
+  --clay-ink:#7A3A1E;
+  --clay-soft:#F3E2D3;
+  --ochre:#C08E3A;
+  --ochre-soft:#F3E6CF;
+  --ochre-ink:#7A5410;
+  --moss:#606C38;
+  --moss-soft:#E7ECDF;
+  --moss-deep:#3F4D2B;
+  --ink:#16283d;
+  --paper:#fff;
+  --paper-tint:#fff;
+  --navy:#16283d;
+  --navy-deep:#10202f;
+  --navy-soft:#3C4B3A;
+  --coral:var(--clay);
+  --coral-deep:var(--clay-deep);
+  --coral-ink:var(--clay-ink);
+  --green:var(--moss);
+  --green-soft:var(--moss-soft);
+  --green-deep:var(--moss-deep);
+  --bg:var(--surface-sand);
+  --brand-paper:var(--surface-sand);
+  --brand-gold:var(--ochre);
+  --brand-gold-soft:var(--ochre-soft);
+  --brand-gold-ink:var(--ochre-ink);
+  --brand-teal:var(--moss);
+  --font-head:"Cairo","Noto Kufi Arabic",Tahoma,sans-serif;
+  --font-body:"Cairo","Tajawal",Tahoma,sans-serif;
+  --display:"Amiri","Cairo",serif;
+  /* واجهة Adobe بألوان Organic نفسها */
+  --ui-bg:var(--surface-sand);
+  --ui-panel:#F4ECDD;
+  --ui-chrome:#EFE5D2;
+  --ui-workspace:var(--oat);
+  --ui-ink:var(--ink);
+  --ui-muted:#6B5B45;
+  --ui-line:#D8C8AC;
+  --ui-line-strong:#C2AE8C;
+  --ui-accent:var(--clay);
+  --ui-accent-ink:#8E4526;
+  --ui-accent-soft:var(--clay-soft);
+}
+body[data-ui="adobe"]{
+  --ui-bg:var(--surface-sand);
+  --ui-panel:#F4ECDD;
+  --ui-chrome:#EFE5D2;
+  --ui-workspace:var(--oat);
+  --ui-ink:var(--ink);
+  --ui-muted:#6B5B45;
+  --ui-line:#D8C8AC;
+  --ui-line-strong:#C2AE8C;
+  --ui-accent:var(--clay);
+  --ui-accent-ink:#8E4526;
+  --ui-accent-soft:var(--clay-soft);
+}
+body[data-night="on"]{
+  --surface-sand:#2A241C;
+  --oat:#3A3226;
+  --bg:#2A241C;
+  --brand-paper:#2A241C;
+  --brand-gold:#E0B45F;
+  --brand-gold-soft:#3A2E1C;
+  --brand-gold-ink:#F0D08A;
+  --ui-bg:#221C15;
+  --ui-panel:#2B241B;
+  --ui-chrome:#30281E;
+  --ui-workspace:#1A1510;
+  --ui-ink:#EFE4D2;
+  --ui-muted:#B5A48A;
+  --ui-line:#41372A;
+  --ui-line-strong:#5A4C3A;
+  --ui-accent:#E0A070;
+  --ui-accent-ink:#F2C6A6;
+  --ui-accent-soft:#3A2A1E;
+  --paper:#fff;
+  --paper-tint:#fff;
+}
