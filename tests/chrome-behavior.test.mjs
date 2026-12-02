@@ -119,6 +119,17 @@ test('quick action targets exist in the page', () => {
   assert.ok(readFileSync(root + 'src/app.js', 'utf8').includes("kind === 'print'"));
 });
 
+test('format bar reaches color and highlight commands', () => {
+  const bars = readFileSync(root + 'src/ui/bars.js', 'utf8');
+  assert.ok(bars.includes("rail.querySelector(sel) || document.querySelector('#quickBar ' + sel)"));
+  const tpl = readFileSync(root + 'template.html', 'utf8');
+  assert.match(tpl, /id="formatBar"/);
+  assert.match(tpl, /id="quickBar"/);
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  assert.ok(app.includes('btn.dataset.tc'));
+  assert.ok(app.includes('btn.dataset.hl'));
+});
+
 test('every quick action has a working handler', () => {
   const menus = readFileSync(root + 'src/ui/menus.js', 'utf8');
   const app = readFileSync(root + 'src/app.js', 'utf8');

@@ -7,9 +7,11 @@
   bar.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    const key = ['cmd','block','align','tc','hl'].find(k => b.dataset[k]);
+    const key = ['cmd','block','align','tc','hl','indent','dir','fsStep'].find(k => b.dataset[k]);
     if (!key) return;
-    const src = rail.querySelector('[data-' + key + '="' + b.dataset[key] + '"]');
+    const sel = '[data-' + key + '="' + b.dataset[key] + '"]';
+    /* بعض الأوامر (الألوان والتظليل) موجودة في الشريط السريع لا في لوحة الأدوات */
+    const src = rail.querySelector(sel) || document.querySelector('#quickBar ' + sel);
     if (src) src.click();
   });
   const header = document.querySelector('#editorHeader .header-actions');
