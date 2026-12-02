@@ -8,7 +8,7 @@ function listen(channel, cb) {
 
 contextBridge.exposeInMainWorld('midadDesktop', {
   isDesktop: true,
-  version: '1.2.7',
+  version: '1.2.8',
   /* التخزين الآمن: ملفات JSON في مجلد المستخدم بدل ذاكرة المتصفح */
   storage: {
     read: () => ipcRenderer.invoke('midad:storage-read'),

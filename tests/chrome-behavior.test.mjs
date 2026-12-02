@@ -119,6 +119,19 @@ test('quick action targets exist in the page', () => {
   assert.ok(readFileSync(root + 'src/app.js', 'utf8').includes("kind === 'print'"));
 });
 
+test('version badge is 1.2.8 not v3', () => {
+  const css = readFileSync(root + 'styles/simple.css', 'utf8');
+  assert.ok(css.includes('content:"1.2.8"'), 'badge must show 1.2.8');
+  assert.ok(!css.includes('content:"v3"'), 'v3 badge must be gone');
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  assert.ok(app.includes("'1.2.8'"), 'fallback version must be 1.2.8');
+  assert.ok(!app.includes("'1.2.7'"), 'stale 1.2.7 must be gone');
+  const preload = readFileSync(root + 'midad-desktop/preload.js', 'utf8');
+  assert.ok(preload.includes("version: '1.2.8'"));
+  const pkg = JSON.parse(readFileSync(root + 'midad-desktop/package.json', 'utf8'));
+  assert.equal(pkg.version, '1.2.8');
+});
+
 test('every color tool has a color box', () => {
   const tpl = readFileSync(root + 'template.html', 'utf8');
   /* صناديق اختيار أي لون في كل أداة ألوان */

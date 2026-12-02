@@ -10303,7 +10303,7 @@ setUiNight(document.body.dataset.night === 'on');
 function openCredits() {
   if (!creditsDialog) return;
   const verEl = $('#creditsVersion');
-  if (verEl) verEl.textContent = toAr(updAppVersion || (window.midadDesktop && window.midadDesktop.version) || '1.2.7');
+  if (verEl) verEl.textContent = toAr(updAppVersion || (window.midadDesktop && window.midadDesktop.version) || '1.2.8');
   if (typeof creditsDialog.showModal === 'function') creditsDialog.showModal();
   else creditsDialog.setAttribute('open', '');
 }

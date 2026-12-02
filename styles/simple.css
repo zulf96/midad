@@ -15,7 +15,7 @@ body[data-view="editor"] #libraryHeader{ display:none !important; }
 .app-header .brand-mark{ width:30px; height:30px; border-radius:8px; }
 .app-header .brand-name{ font-size:15px; color:var(--ui-ink); }
 .app-header .brand-sub{ font-size:10px; color:var(--ui-muted,var(--ui-ink)); opacity:.7; }
-.app-header .brand::after{ content:"v3"; margin-inline-start:6px; padding:1px 5px; border:1px solid var(--ui-line); border-radius:4px; color:var(--ui-accent); font:700 10px var(--font-body); }
+.app-header .brand::after{ content:"1.2.8"; margin-inline-start:6px; padding:1px 5px; border:1px solid var(--ui-line); border-radius:4px; color:var(--ui-accent); font:700 10px var(--font-body); }
 .app-header .header-spacer{ flex:1; }
 .app-header .header-actions{ display:flex; align-items:center; gap:6px; margin-inline-start:auto; }
 .app-header .btn,.app-header .icon-btn{ min-height:32px; border:1px solid var(--ui-line) !important; border-radius:7px; color:var(--ui-ink) !important; background:var(--ui) !important; font-size:12px; padding:5px 10px; }
