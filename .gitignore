@@ -27,3 +27,23 @@ dev-debug.log
 # Task files
 # tasks.json
 # tasks/ 
+
+# ===== مخرجات الأدوات (لا تُرفع إلى GitHub) =====
+graphify-out/
+.taskmaster/
+.unslop-anything/
+
+# ===== تقارير وسجلات عمل سابقة =====
+تقرير-*.md
+المهام_غير_المنجزة_والدفعات_القادمة.md
+تدقيق-الدفعة-30-31-مقابل-word-reference.md
+ملاحظات-أنماط-ادوبي.md
+word-reference.md
+استراتيجية-مِداد-مقابل-Word.md
+cover-template-prompt.md
+
+# ===== مستندات نموذجية (ليست جزءاً من التطبيق) =====
+ملخص-دراسي.html
+ملخص-دراسي.pdf
+وحدات التخزين الخارجية _ محاضرة تفاعلية.pdf
+external-storage-lecture.html
