@@ -10286,7 +10286,7 @@ function borderHost() {
 
 function applyBorderClass(cls) {
   const host = borderHost();
-  const targets = host ? [host] : getTargetBlocks();
+  const targets = host ? [host] : getTargetBlocks(currentBody());
   if (!targets.length) { toast('حدّد عنصرًا أو نصًا أولًا.', 'error'); return; }
   const bodies = new Set();
   targets.forEach(t => {

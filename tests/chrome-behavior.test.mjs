@@ -119,6 +119,14 @@ test('quick action targets exist in the page', () => {
   assert.ok(readFileSync(root + 'src/app.js', 'utf8').includes("kind === 'print'"));
 });
 
+test('border tool passes body to getTargetBlocks', () => {
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  /* بدون وسيط كانت تُرجع [] فتعمل الحواف بلا نتيجة */
+  assert.ok(app.includes('getTargetBlocks(currentBody())'));
+  const calls = [...app.matchAll(/getTargetBlocks\(([^)]*)\)/g)].map(m => m[1]);
+  assert.ok(calls.every(c => c.trim().length > 0), 'every getTargetBlocks call needs a body');
+});
+
 test('format bar shows active state and keeps selection', () => {
   const app = readFileSync(root + 'src/app.js', 'utf8');
   /* شريط التنسيق يشارك في تحديث الحالة */
