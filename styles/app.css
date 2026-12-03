@@ -1675,6 +1675,8 @@ body[data-view="editor"] .math-figure:hover{ outline-color:rgba(198,107,61,.45);
 .math-eq-field{ margin-bottom:8px; }
 .math-eq-field input{ direction:ltr; text-align:left; font-family:var(--font-math); font-size:14px; }
 .math-figure svg{ display:block; width:100%; max-width:760px; height:auto; margin:auto; overflow:visible; font-family:var(--font-math); }
+.math-figure svg.tech-symbol{ max-width:260px; height:auto; }
+.math-figure svg.tech-symbol path{ stroke:var(--navy); fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 .math-figure figcaption{ font:700 11px var(--font-body); color:var(--muted); margin-top:4px; }
 .math-tabs{ display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px; }
 .math-tab{ padding:4px 10px; border:1px solid var(--ui-line); border-radius:6px; background:var(--ui); color:var(--ui-ink); font:700 11px var(--font-body); cursor:pointer; }

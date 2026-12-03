@@ -132,6 +132,25 @@ test('version badge is 1.2.8 not v3', () => {
   assert.equal(pkg.version, '1.2.8');
 });
 
+test('Mathcha diagram and plot palettes are available', () => {
+  const tpl = readFileSync(root + 'template.html', 'utf8');
+  for (const tab of ['tech', 'plots']) {
+    assert.match(tpl, new RegExp('data-mathtab="' + tab + '"'), 'missing tab ' + tab);
+  }
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  assert.ok(app.includes('const TECH_SHAPES'));
+  assert.ok(app.includes('const PLOT_TYPES'));
+  assert.ok(app.includes('function techShapeFigure'));
+  assert.ok(app.includes('function mathPlotType'));
+  assert.ok(app.includes('MATH_GALLERY.tech = TECH_SHAPES.map(([id, label])'));
+  const tech = app.slice(app.indexOf('const TECH_SHAPES'), app.indexOf('const PLOT_TYPES'));
+  assert.ok((tech.match(/\['[a-z0-9]+',/g) || []).length >= 30, 'expanded technical shapes');
+  const plots = app.slice(app.indexOf('const PLOT_TYPES'), app.indexOf('function techShapeFigure'));
+  assert.ok((plots.match(/\['[a-z0-9]+',/g) || []).length >= 13, 'plot types');
+  const css = readFileSync(root + 'styles/app.css', 'utf8');
+  assert.ok(css.includes('.math-figure svg.tech-symbol{'));
+});
+
 test('Mathcha symbol autocomplete panel is available', () => {
   const tpl = readFileSync(root + 'template.html', 'utf8');
   for (const id of ['acPanel', 'acSearch', 'acTabs', 'acList', 'eqTexPreview']) {

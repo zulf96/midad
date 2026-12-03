@@ -1706,6 +1706,8 @@ body[data-view="editor"] .math-figure:hover{ outline-color:rgba(198,107,61,.45);
 .math-eq-field{ margin-bottom:8px; }
 .math-eq-field input{ direction:ltr; text-align:left; font-family:var(--font-math); font-size:14px; }
 .math-figure svg{ display:block; width:100%; max-width:760px; height:auto; margin:auto; overflow:visible; font-family:var(--font-math); }
+.math-figure svg.tech-symbol{ max-width:260px; height:auto; }
+.math-figure svg.tech-symbol path{ stroke:var(--navy); fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 .math-figure figcaption{ font:700 11px var(--font-body); color:var(--muted); margin-top:4px; }
 .math-tabs{ display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px; }
 .math-tab{ padding:4px 10px; border:1px solid var(--ui-line); border-radius:6px; background:var(--ui); color:var(--ui-ink); font:700 11px var(--font-body); cursor:pointer; }
@@ -5847,6 +5849,8 @@ body[data-night="on"]{
       <button class="math-tab" type="button" data-mathtab="axes">محاور</button>
       <button class="math-tab" type="button" data-mathtab="geo">هندسة</button>
       <button class="math-tab" type="button" data-mathtab="conic">منحنيات</button>
+      <button class="math-tab" type="button" data-mathtab="plots">رسوم بيانية</button>
+      <button class="math-tab" type="button" data-mathtab="tech">أشكال تقنية</button>
       <button class="math-tab" type="button" data-mathtab="chart">مخططات</button>
     </div>
     <div class="field math-eq-field">
@@ -14951,7 +14955,8 @@ const MATH_GALLERY = {
   axes: [['cartesian','شبكة إحداثيات'],['numberline','خط الأعداد'],['polar','شبكة قطبية']],
   geo: [['angle','زاوية'],['triangle','مثلث'],['circleR','دائرة ونصف قطر'],['perpendicular','خطان عموديان'],['parallel','خطان متوازيان'],['vector','متجه']],
   conic: [['parabola','قطع مكافئ'],['ellipse','قطع ناقص'],['hyperbola','قطع زائد'],['circle','دائرة']],
-  chart: [['bar','مخطط أعمدة'],['line','مخطط خطي'],['pie','مخطط دائري']]
+  chart: [['bar','مخطط أعمدة'],['line','مخطط خطي'],['pie','مخطط دائري']],
+  plots: [], tech: []   /* تُربط بعد تعريف TECH_SHAPES وPLOT_TYPES أدناه */
 };
 const MATH_COLORS = ['#C66B3D','#606C38','#16283d','#7c5cff','#f5a524','#e84393','#5d707c','#b4623a'];
 
@@ -15129,9 +15134,93 @@ function mathChartValues(expr) {
   return [1, 2, 3, 4, 5].map(x => mathEval(expr, x));
 }
 
+/* الرسوم البيانية الإضافية من لوحة Mathcha */
+function mathPlotType(kind, expr) {
+  const vals = mathChartValues(expr);
+  const color = mfColor ? mfColor.value : '#C66B3D';
+  const names = mathLabels ? mathLabels.value : 'أ,ب,ج,د,هـ';
+  if (kind === 'function') return mathPlot(expr, -5, 5, -3, 10, color, 'f(x) = ' + expr);
+  if (kind === 'barplot') return mathChart(vals, names, 'bar');
+  if (kind === 'lineplot') return mathChart(vals, names, 'line');
+  if (kind === 'pieplot') return mathChart(vals, names, 'pie');
+  if (kind === 'scatter') {
+    const m = mathAxisMap(-5, 5, -5, 5, true);
+    let dots = '';
+    vals.forEach((v, i) => { dots += '<circle cx="' + m.sx(i - 2).toFixed(1) + '" cy="' + m.sy(v).toFixed(1) + '" r="5" fill="' + MATH_COLORS[i % MATH_COLORS.length] + '"/>'; });
+    return svgFigure(m.svg + dots, 'مخطط نقاط: ' + expr);
+  }
+  if (kind === 'area') {
+    const m = mathAxisMap(-5, 5, -3, 10, true);
+    let d = '';
+    for (let k = 0; k <= 200; k++) {
+      const x = -5 + 10 * k / 200, y = mathEval(expr, x);
+      if (!Number.isFinite(y)) continue;
+      d += (d ? ' L ' : 'M ') + m.sx(x).toFixed(1) + ' ' + Math.max(m.T, Math.min(m.H - m.B, m.sy(y))).toFixed(1);
+    }
+    const base = ' L ' + m.sx(5).toFixed(1) + ' ' + m.sy(0).toFixed(1) + ' L ' + m.sx(-5).toFixed(1) + ' ' + m.sy(0).toFixed(1) + ' Z';
+    return svgFigure(m.svg + '<path d="' + d + base + '" fill="' + color + '" fill-opacity=".25" stroke="' + color + '" stroke-width="2"/>', 'مخطط مساحة: ' + expr);
+  }
+  if (kind === 'contour') {
+    let s = '';
+    for (let r = 30; r <= 160; r += 30) s += '<ellipse cx="380" cy="210" rx="' + (r * 1.4).toFixed(0) + '" ry="' + r + '" fill="none" stroke="' + MATH_COLORS[(r / 30) % MATH_COLORS.length] + '" stroke-width="2"/>';
+    return svgFigure(s, 'مخطط كفاف');
+  }
+  if (kind === 'heatmap') {
+    let s = '';
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 8; c++) {
+      const v = Math.abs(Math.sin((r + 1) * (c + 1) / 4));
+      s += '<rect x="' + (60 + c * 80) + '" y="' + (40 + r * 55) + '" width="78" height="53" fill="' + MATH_COLORS[Math.floor(v * 8) % 8] + '" fill-opacity="' + (0.25 + v * 0.7).toFixed(2) + '"/>';
+    }
+    return svgFigure(s, 'خريطة حرارية');
+  }
+  if (kind === 'xymatrix') {
+    let s = '<rect x="180" y="90" width="120" height="80" fill="#fff2ec" stroke="#16283d" stroke-width="2"/><rect x="460" y="90" width="120" height="80" fill="#eef4f8" stroke="#16283d" stroke-width="2"/>' +
+      '<rect x="180" y="250" width="120" height="80" fill="#ecfbf5" stroke="#16283d" stroke-width="2"/><rect x="460" y="250" width="120" height="80" fill="#f2efff" stroke="#16283d" stroke-width="2"/>' +
+      '<path d="M300 130 L452 130 M240 170 L240 244 M300 290 L452 290 M520 170 L520 244" fill="none" stroke="#C66B3D" stroke-width="2"/>' +
+      '<path d="M452 130 l-10 -6 l0 12 Z M240 244 l-6 -10 l12 0 Z M452 290 l-10 -6 l0 12 Z M520 244 l-6 -10 l12 0 Z" fill="#C66B3D"/>';
+    return svgFigure(s, 'مصفوفة إحداثيات');
+  }
+  /* رسوم ثلاثية الأبعاد بإسقاط متساوي القياس */
+  const iso = (x, y, z) => [380 + (x - y) * 42, 230 + (x + y) * 20 - z * 34];
+  if (kind === 'scatter3d') {
+    let s = '<path d="M180 300 L380 380 L640 250 M380 380 L380 130" fill="none" stroke="#16283d" stroke-width="1.4"/>';
+    vals.forEach((v, i) => {
+      const x = i - 2, y = v / 4, z = Math.sin(i * 1.4) * 2 + 2;
+      const p = iso(x, y, z);
+      s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5" fill="' + MATH_COLORS[i % MATH_COLORS.length] + '"/>';
+    });
+    return svgFigure(s, 'نقاط ثلاثية الأبعاد');
+  }
+  let s = '<path d="M180 300 L380 380 L640 250 M380 380 L380 130" fill="none" stroke="#16283d" stroke-width="1.4"/>';
+  for (let row = -3; row <= 3; row++) {
+    let d = '';
+    for (let x = -4; x <= 4; x++) {
+      const z = kind === 'mesh3d' ? 0 : (mathEval(expr, x) / 5 + 1);
+      const p = iso(x, row, z);
+      d += (d ? ' L ' : 'M ') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+    }
+    s += '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-opacity=".85"/>';
+  }
+  if (kind === 'surface3d' || kind === 'func3d') {
+    for (let x = -4; x <= 4; x += 2) {
+      let d = '';
+      for (let row = -3; row <= 3; row++) {
+        const z = mathEval(expr, x) / 5 + 1;
+        const p = iso(x, row, z);
+        d += (d ? ' L ' : 'M ') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+      }
+      s += '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.4" stroke-opacity=".6"/>';
+    }
+  }
+  return svgFigure(s, kind === 'mesh3d' ? 'شبكة ثلاثية الأبعاد' : 'سطح ثلاثي الأبعاد: ' + expr);
+}
+
 function mathBuild(eq) {
   const kind = mathKind;
   const expr = String(eq === undefined || eq === null ? (mfExpr ? mfExpr.value : '') : eq).trim() || 'x^2';
+  const tech = TECH_SHAPES.find(s => s[0] === kind);
+  if (tech) return techShapeFigure(tech);
+  if (PLOT_TYPES.some(p => p[0] === kind)) return mathPlotType(kind, expr);
   if (kind === 'function') {
     const xmin = mathInput(mfXmin, -5), xmax = mathInput(mfXmax, 5);
     const ymin = mathInput(mfYmin, -3), ymax = mathInput(mfYmax, 10);
@@ -15239,6 +15328,18 @@ const MATH_EQ_LABELS = {
   parabola:'y = f(x)', ellipse:'y = ±f(x)', hyperbola:'y = ±f(x)', circle:'y = ±f(x)',
   bar:'القيم أو f(x)', line:'القيم أو f(x)', pie:'القيم أو f(x)'
 };
+function mathDefaultEq(kind) {
+  if (MATH_EQ_DEFAULTS[kind]) return MATH_EQ_DEFAULTS[kind];
+  if (PLOT_TYPES.some(p => p[0] === kind)) return (kind === 'lineplot' ? '2*x+1' : (kind === 'area' || kind === 'sinewave' ? 'sin(x)' : 'x^2'));
+  return 'x^2';
+}
+function mathEqLabelFor(kind) {
+  if (MATH_EQ_LABELS[kind]) return MATH_EQ_LABELS[kind];
+  if (PLOT_TYPES.some(p => p[0] === kind)) return 'القيم أو y = f(x)';
+  if (TECH_SHAPES.some(s => s[0] === kind)) return 'شكل رسم (لا يتطلب معادلة)';
+  return 'f(x)';
+}
+
 let mathTargetFigure = null;
 
 function renderMathPreview() {
@@ -15255,9 +15356,9 @@ function setMathTab(cat, keepKind) {
   if (!keepKind) {
     if (cat !== 'function' && MATH_GALLERY[cat]) mathKind = MATH_GALLERY[cat][0][0];
     else if (cat === 'function') mathKind = 'function';
-    if (mfExpr) mfExpr.value = MATH_EQ_DEFAULTS[mathKind] || 'x^2';
+    if (mfExpr) mfExpr.value = mathDefaultEq(mathKind);
   }
-  if (mathEqLabel) mathEqLabel.textContent = 'المعادلة: ' + (MATH_EQ_LABELS[mathKind] || 'f(x)');
+  if (mathEqLabel) mathEqLabel.textContent = 'المعادلة: ' + (mathEqLabelFor(mathKind));
   renderMathGallery(cat);
   renderMathPreview();
 }
@@ -15268,7 +15369,7 @@ function openMathDrawDialog(figure) {
   if (mathUpdateBtn) mathUpdateBtn.hidden = !mathTargetFigure;
   if (mathDrawInsert) mathDrawInsert.hidden = !!mathTargetFigure;
   const kind = figure ? (figure.dataset.mathKind || 'function') : 'function';
-  if (mfExpr) mfExpr.value = figure ? (figure.dataset.mathEq || MATH_EQ_DEFAULTS[kind] || 'x^2') : 'x^2';
+  if (mfExpr) mfExpr.value = figure ? (figure.dataset.mathEq || mathDefaultEq(kind)) : 'x^2';
   const tab = kind === 'function' ? 'function' :
     (Object.keys(MATH_GALLERY).find(k => MATH_GALLERY[k].some(i => i[0] === kind)) || 'function');
   mathKind = kind;
@@ -15287,8 +15388,8 @@ if (mathGallery) mathGallery.addEventListener('click', event => {
   if (!btn) return;
   mathKind = btn.dataset.mathkind;
   mathGallery.querySelectorAll('.math-choice').forEach(b => b.classList.toggle('active', b === btn));
-  if (mathEqLabel) mathEqLabel.textContent = 'المعادلة: ' + (MATH_EQ_LABELS[mathKind] || 'f(x)');
-  if (mfExpr && !mfExpr.value.trim()) mfExpr.value = MATH_EQ_DEFAULTS[mathKind] || 'x^2';
+  if (mathEqLabel) mathEqLabel.textContent = 'المعادلة: ' + (mathEqLabelFor(mathKind));
+  if (mfExpr && !mfExpr.value.trim()) mfExpr.value = mathDefaultEq(mathKind);
   renderMathPreview();
 });
 [['input', mfExpr], ['input', mfXmin], ['input', mfXmax], ['input', mfYmin], ['input', mfYmax],
@@ -15321,6 +15422,62 @@ if (docCanvas) docCanvas.addEventListener('click', event => {
   if (!fig || event.target.closest('.move-handle,.ce-tools,.layer-overlay')) return;
   openMathDrawDialog(fig);
 });
+
+/* ===== أدوات الرسم والرسوم البيانية من Mathcha (css-expand) =====
+   الأشكال: محاور، موجات، منحنيات، مسطرة، شبكة + مكتبة كهربائية كاملة */
+const TECH_SHAPES = [
+  ['axis','محاور','M11,2 L11,18 M9,4 L11,2 L13,4 M2,10 L20,10 M18,8 L20,10 L18,12'],
+  ['wave','موجة','M2.59,10.62 C3.24,13.89 3.86,17 4.59,17 M4.59,17 C5.31,17 5.94,13.89 6.59,10.62 M6.59,10.62 C7.24,7.34 7.86,4.23 8.59,4.23 M8.59,4.23 C9.31,4.23 9.94,7.34 10.59,10.62 M10.59,10.62 C11.24,13.89 11.86,17 12.59,17 M12.59,17 C13.31,17 13.94,13.89 14.59,10.62 M14.59,10.62 C15.24,7.34 15.86,4.23 16.59,4.23 M16.59,4.23 C17.31,4.23 17.94,7.34 18.59,10.62'],
+  ['parabola','y=x²','M3.664580556367241,4 Q9.83229027818362,28 16,4'],
+  ['cubic','y=x³','M4,18 C8.333333333333332,-10.979999999999997 12.666666666666666,32.98 17,4'],
+  ['spring','نابض','M2.87,9.35 C3.25,6.52 4.5,3.7 7,3.7 M7,3.7 C12,3.7 12,15 10,15 M10,15 C8,15 8,3.7 13,3.7 M13,3.7 C18,3.7 18,15 16,15 M16,15 C14,15 14,3.7 19,3.7'],
+  ['brace','قوس','M6,6 Q6,13 13,13 L12.86,13 Q22.86,13 22.86,20 Q22.86,13 32.86,13 M29.86,13 L32,13 Q39,13 39,6','0 0 45 22'],
+  ['ruler','مسطرة','M3,7 L23,7 M8,4 L8,10 M13,4 L13,10 M18,4 L18,10'],
+  ['protractor','منقلة','M3,10 C8,4 16,4 21,11 M5.46,4.17 L8.25,9.48 M11.73,2.62 L11.68,8.62 M17.94,4.26 L15.07,9.53 M22.62,8.19 L17.99,12.01'],
+  ['grid','شبكة','M2,4 L20,4 M2,11 L20,11 M2,18 L20,18 M4,2 L4,20 M11,2 L11,20 M18,2 L18,20'],
+  ['andgate','بوابة AND','M5.8,4 L11.5,4 C14.65,4 17.2,6.69 17.2,10 C17.2,13.31 14.65,16 11.5,16 L5.8,16 L5.8,4 Z M2,6 L5.8,6 M2,14 L5.8,14 M17.2,10 L21,10'],
+  ['nandgate','بوابة NAND','M5.52,4 L10.8,4 C13.71,4 16.07,6.69 16.07,10 C16.07,13.31 13.71,16 10.8,16 L5.52,16 L5.52,4 Z M2,6 L5.52,6 M2,14 L5.52,14 M18.19,10 L21,10 M16.07,10 C16.07,9.34 16.55,8.8 17.13,8.8 C17.71,8.8 18.19,9.34 18.19,10 C18.19,10.66 17.71,11.2 17.13,11.2 C16.55,11.2 16.07,10.66 16.07,10 Z'],
+  ['orgate','بوابة OR','M4.85,4 L9.6,4 C12.91,4.11 15.88,6.45 17.2,10 C15.88,13.55 12.91,15.89 9.6,16 L4.85,16 C6.89,12.29 6.89,7.71 4.85,4 Z M2,6 L5.8,6 M2,14 L5.8,14 M17.2,10 L21,10'],
+  ['xorgate','بوابة XOR','M4.85,4 L9.6,4 C12.91,4.11 15.88,6.45 17.2,10 C15.88,13.55 12.91,15.89 9.6,16 L4.85,16 C6.89,12.29 6.89,7.71 4.85,4 Z M2,6 L5.8,6 M2,14 L5.8,14 M17.2,10 L21,10 M3.9,4 C5.94,7.71 5.94,12.29 3.9,16'],
+  ['norgate','بوابة NOR','M4.64,4 L9.04,4 C12.11,4.11 14.85,6.45 16.07,10 C14.85,13.55 12.11,15.89 9.04,16 L4.64,16 C6.52,12.29 6.52,7.71 4.64,4 Z M2,6 L5.52,6 M2,14 L5.52,14 M18.19,10 L21,10 M16.07,10 C16.07,9.34 16.55,8.8 17.13,8.8 C17.71,8.8 18.19,9.34 18.19,10 C18.19,10.66 17.71,11.2 17.13,11.2 C16.55,11.2 16.07,10.66 16.07,10 Z'],
+  ['notgate','بوابة NOT','M5.52,4 L16.07,10 L5.52,16 L5.52,4 Z M2,10 L5.52,10 M18.19,10 L21,10 M16.07,10 C16.07,9.34 16.55,8.8 17.13,8.8 C17.71,8.8 18.19,9.34 18.19,10 C18.19,10.66 17.71,11.2 17.13,11.2 C16.55,11.2 16.07,10.66 16.07,10 Z'],
+  ['resistor','مقاوم','M5.42,6 L17.58,6 L17.58,14 L5.42,14 L5.42,6 Z M2,10 L5.42,10 M17.58,10 L21,10'],
+  ['resistor2','مقاوم متعرج','M2,10 L5.42,10 L6.18,6 L7.7,14 L9.22,6 L10.74,14 L12.26,6 L13.78,14 L15.3,6 L16.82,14 L17.58,10 L21,10'],
+  ['memristor','ميمريستور','M2,10 L5.42,10 L5.42,6 L6.94,6 L6.94,14 L8.46,14 L8.46,6 L9.98,6 L9.98,14 L11.5,14 L11.5,6 L13.02,6 L13.02,14 L14.54,14 L14.54,6 L16.06,6 L16.06,14 L17.58,14 L17.58,10 L21,10'],
+  ['capacitor','مكثف','M2,10 L10.55,10 M12.45,6 L12.45,14 M10.55,6 L10.55,14 M12.45,10 L21,10'],
+  ['inductor','ملف','M2,14 L2,8.35 C2,7.05 3.06,6 4.38,6 C5.69,6 6.75,7.05 6.75,8.35 C6.75,7.05 7.81,6 9.13,6 C10.44,6 11.5,7.05 11.5,8.35 C11.5,7.05 12.56,6 13.88,6 C15.19,6 16.25,7.05 16.25,8.35 C16.25,7.05 17.31,6 18.63,6 C19.94,6 21,7.05 21,8.35 L21,14'],
+  ['switch2','مفتاح ثنائي','M2,13.08 L5.8,13.08 M17.2,13.08 L21,13.08 M7.32,12.77 L16.44,8.15 M17.2,6.92 L21,6.92 M15.68,13.08 C15.68,12.57 16.02,12.15 16.44,12.15 C16.86,12.15 17.2,12.57 17.2,13.08 C17.2,13.59 16.86,14 16.44,14 C16.02,14 15.68,13.59 15.68,13.08 Z M5.8,13.08 C5.8,12.57 6.14,12.15 6.56,12.15 C6.98,12.15 7.32,12.57 7.32,13.08 C7.32,13.59 6.98,14 6.56,14 C6.14,14 5.8,13.59 5.8,13.08 Z'],
+  ['switch','مفتاح بسيط','M2,12.74 L5.8,12.74 M17.2,12.74 L21,12.74 M7.32,12.32 L16.44,6 M15.68,12.74 C15.68,12.04 16.02,11.47 16.44,11.47 C16.86,11.47 17.2,12.04 17.2,12.74 C17.2,13.43 16.86,14 16.44,14 C16.02,14 15.68,13.43 15.68,12.74 Z'],
+  ['diode','صمام ثنائي','M7.7,4 L15.3,10 L7.7,16 L7.7,4 Z M2,10 L7.7,10 M15.3,4 L15.3,16 M15.3,10 L21,10'],
+  ['speaker','مكبر صوت','M21,16 L21,4 L13.4,7.6 L9.6,7.6 L9.6,12.4 L13.4,12.4 L21,16 Z M2,11.2 L9.6,11.2 M2,8.8 L9.6,8.8'],
+  ['headphone','سماعة','M2,12.79 C2,11.01 3.03,9.57 4.3,9.57 C5.57,9.57 6.61,11.01 6.61,12.79 C6.61,14.56 5.57,16 4.3,16 C3.03,16 2,14.56 2,12.79 Z M16.39,12.79 C16.39,11.01 17.43,9.57 18.7,9.57 C19.97,9.57 21,11.01 21,12.79 C21,14.56 19.97,16 18.7,16 C17.43,16 16.39,14.56 16.39,12.79 Z M2.58,10.64 C2.58,6.98 6.57,4 11.5,4 C16.43,4 20.42,6.98 20.42,10.64'],
+  ['battery','بطارية','M2,10 L10.55,10 M12.45,4 L12.45,16 M12.45,10 L21,10 M9.79,7 L10.55,7 L10.55,13 L9.79,13 L9.79,7 Z'],
+  ['fuse','فتيل','M5.42,8 L17.58,8 L17.58,12 L5.42,12 L5.42,8 Z M2,10 L5.42,10 M17.58,10 L21,10 M6.75,8 L6.75,12 M16.25,8 L16.25,12'],
+  ['bulb','مصباح','M3.58,10 C3.58,6.69 7.13,4 11.5,4 C15.87,4 19.42,6.69 19.42,10 C19.42,13.31 15.87,16 11.5,16 C7.13,16 3.58,13.31 3.58,10 Z M5.86,5.73 L17.14,14.27 M17.14,5.73 L5.86,14.27 M2,10 L3.58,10 M19.42,10 L21,10'],
+  ['ground','تأريض','M2,8 L11.5,16 L21,8 L2,8 Z M11.5,4 L11.5,8'],
+  ['antenna','هوائي','M2,4 L11.5,8.8 L21,4 M11.5,4 L11.5,16'],
+  ['pulse','نبضة','M2,16 L7.28,16 L7.28,4 L15.72,4 L15.72,16 L21,16'],
+  ['sawtooth','موجة سن المنشار','M2,16 L8.33,4 L8.33,16 L14.67,4 L14.67,16 L21,4 L21,16'],
+  ['sinewave','موجة جيبية','M2,9.98 C5.87,4.03 7.69,4 11.5,9.98 C15.31,15.96 17.1,16 21,9.98'],
+  ['squarewave','موجة مربعة','M2,10 L2,4 L11.5,4 L11.5,16 L21,16 L21,10']
+];
+
+/* ===== اللوحة الثانية: أنواع الرسوم البيانية ===== */
+const PLOT_TYPES = [
+  ['function','رسم دالة'], ['func3d','رسم دالة ثلاثي الأبعاد'], ['xymatrix','مصفوفة إحداثيات'],
+  ['scatter','مخطط نقاط'], ['lineplot','مخطط خطي'], ['area','مخطط مساحة'],
+  ['contour','مخطط كفاف'], ['heatmap','خريطة حرارية'], ['pieplot','مخطط دائري'],
+  ['barplot','مخطط أعمدة'], ['surface3d','سطح ثلاثي الأبعاد'], ['scatter3d','نقاط ثلاثية الأبعاد'], ['mesh3d','شبكة ثلاثية الأبعاد']
+];
+
+function techShapeFigure(shape) {
+  const [, label, d, vb] = shape;
+  return '<figure class="doc-figure math-figure"><svg class="tech-symbol" viewBox="' + (vb || '0 0 23 20') +
+    '" width="230" height="200"><path d="' + d + '"/></svg><figcaption>' + esc(label) + '</figcaption></figure><p><br></p>';
+}
+
+MATH_GALLERY.plots = PLOT_TYPES.map(([id, label]) => [id, label]);
+MATH_GALLERY.tech = TECH_SHAPES.map(([id, label]) => [id, label]);
 
 /* ---------- لوحة إكمال الرموز بنمط Mathcha (ac-main) ---------- */
 const AC_CUSTOM_KEY = 'midad.acSymbols.v1';
