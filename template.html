@@ -1735,14 +1735,72 @@
       </div>
       <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
+    <div class="shape-tabs" id="shapeTabs" role="tablist" aria-label="أدوات الرسم">
+      <button class="shape-tab active" type="button" data-shapetab="basic">أساسيات</button>
+      <button class="shape-tab" type="button" data-shapetab="flow">تدفق</button>
+      <button class="shape-tab" type="button" data-shapetab="decor">زخارف</button>
+      <button class="shape-tab" type="button" data-shapetab="draw">رسم حر</button>
+    </div>
     <div class="shape-picker" id="shapePicker" role="radiogroup" aria-label="نوع الشكل">
-      <button class="shape-option active" type="button" data-shape="box" role="radio" aria-checked="true"><span class="shape-preview"></span>مستطيل</button>
-      <button class="shape-option" type="button" data-shape="round" role="radio" aria-checked="false"><span class="shape-preview round"></span>زوايا ناعمة</button>
-      <button class="shape-option" type="button" data-shape="circle" role="radio" aria-checked="false"><span class="shape-preview circle"></span>دائرة</button>
-      <button class="shape-option" type="button" data-shape="arrow" role="radio" aria-checked="false"><span class="shape-preview arrow"></span>سهم</button>
-      <button class="shape-option" type="button" data-shape="line" role="radio" aria-checked="false"><span class="shape-preview line"></span>خط</button>
-      <button class="shape-option" type="button" data-shape="triangle" role="radio" aria-checked="false"><span class="shape-preview triangle"></span>مثلث</button>
-      <button class="shape-option" type="button" data-shape="star" role="radio" aria-checked="false"><span class="shape-preview star"></span>نجمة</button>
+      <button class="shape-option active" type="button" data-shape="box" data-cat="basic" role="radio" aria-checked="true"><span class="shape-preview"></span>مستطيل</button>
+      <button class="shape-option" type="button" data-shape="round" data-cat="basic" role="radio" aria-checked="false"><span class="shape-preview round"></span>زوايا ناعمة</button>
+      <button class="shape-option" type="button" data-shape="circle" data-cat="basic" role="radio" aria-checked="false"><span class="shape-preview circle"></span>دائرة</button>
+      <button class="shape-option" type="button" data-shape="arrow" data-cat="basic flow" role="radio" aria-checked="false"><span class="shape-preview arrow"></span>سهم</button>
+      <button class="shape-option" type="button" data-shape="line" data-cat="basic" role="radio" aria-checked="false"><span class="shape-preview line"></span>خط</button>
+      <button class="shape-option" type="button" data-shape="triangle" data-cat="basic" role="radio" aria-checked="false"><span class="shape-preview triangle"></span>مثلث</button>
+      <button class="shape-option" type="button" data-shape="star" data-cat="basic decor" role="radio" aria-checked="false"><span class="shape-preview star"></span>نجمة</button>
+      <button class="shape-option" type="button" data-shape="diamond" data-cat="basic flow" role="radio" aria-checked="false"><span class="shape-preview diamond"></span>معين (قرار)</button>
+      <button class="shape-option" type="button" data-shape="terminus" data-cat="basic flow" role="radio" aria-checked="false"><span class="shape-preview terminus"></span>نهاية</button>
+      <button class="shape-option" type="button" data-shape="parallelogram" data-cat="flow" role="radio" aria-checked="false"><span class="shape-preview parallelogram"></span>بيانات</button>
+      <button class="shape-option" type="button" data-shape="hexagon" data-cat="flow decor" role="radio" aria-checked="false"><span class="shape-preview hexagon"></span>سداسي</button>
+      <button class="shape-option" type="button" data-shape="chevron" data-cat="flow decor" role="radio" aria-checked="false"><span class="shape-preview chevron"></span>سهم مركّب</button>
+      <button class="shape-option" type="button" data-shape="trapezoid" data-cat="flow" role="radio" aria-checked="false"><span class="shape-preview trapezoid"></span>شبه منحرف</button>
+      <button class="shape-option" type="button" data-shape="dot" data-cat="flow" role="radio" aria-checked="false"><span class="shape-preview dot"></span>نقطة وصل</button>
+      <button class="shape-option" type="button" data-shape="cloud" data-cat="decor" role="radio" aria-checked="false"><span class="shape-preview cloud"></span>سحابة</button>
+      <button class="shape-option" type="button" data-shape="callout" data-cat="decor" role="radio" aria-checked="false"><span class="shape-preview callout"></span>فقاعة حوار</button>
+      <button class="shape-option" type="button" data-shape="pentagon" data-cat="decor" role="radio" aria-checked="false"><span class="shape-preview pentagon"></span>خماسي</button>
+      <button class="shape-option" type="button" data-shape="cross" data-cat="decor" role="radio" aria-checked="false"><span class="shape-preview cross"></span>علامة ✕</button>
+      <button class="shape-option" type="button" data-shape="check" data-cat="decor" role="radio" aria-checked="false"><span class="shape-preview check"></span>علامة ✓</button>
+    </div>
+    <div class="draw-panel" id="drawPanel" hidden>
+      <canvas id="drawPad" class="draw-pad" width="680" height="180" title="مساحة الرسم الحر"></canvas>
+      <div class="draw-controls">
+        <input type="color" class="mini-color" id="drawColor" value="#16283d" aria-label="لون الرسم" />
+        <select id="drawWidth" aria-label="سماكة القلم">
+          <option value="2">رفيع</option>
+          <option value="3" selected>متوسط</option>
+          <option value="5">عريض</option>
+          <option value="8">عريض جدًا</option>
+        </select>
+        <button class="btn btn-soft btn-sm" type="button" id="drawUndo">تراجع</button>
+        <button class="btn btn-soft btn-sm" type="button" id="drawClear">مسح</button>
+        <button class="btn btn-primary btn-sm" type="button" id="drawInsert">إدراج الرسم</button>
+      </div>
+    </div>
+    <div class="shape-style-grid">
+      <div class="field">
+        <label for="shapeArrowDir">اتجاه السهم</label>
+        <select id="shapeArrowDir">
+          <option value="">يمين (افتراضي)</option>
+          <option value="arr-left">يسار</option>
+          <option value="arr-both">الاتجاهان</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="shapeStroke">نمط الحد</label>
+        <select id="shapeStroke">
+          <option value="">مستمر</option>
+          <option value="stroke-dashed">متقطع</option>
+          <option value="stroke-dotted">نقطي</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="shapeFill">المظهر</label>
+        <select id="shapeFill">
+          <option value="">مملوء</option>
+          <option value="fill-none">مخطط فقط</option>
+        </select>
+      </div>
     </div>
     <div class="field">
       <label for="shapeText">النص داخل الشكل <span class="hint">(اختياري)</span></label>

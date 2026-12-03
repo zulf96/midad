@@ -1668,6 +1668,37 @@ body[data-view="editor"] #libraryView{ display:none !important; }
   background:var(--shape-color,var(--accent)); color:#fff;
   clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
 }
+/* معرض أشكال موسّع (مخططات تدفق وزخارف) */
+.paper-body .shape-diamond{ width:180px; height:150px; min-height:0; padding:1.4em; border:0; border-radius:0; background:var(--shape-color); color:#fff; clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); }
+.paper-body .shape-pentagon{ width:176px; height:160px; min-height:0; padding:0 1.4em 1.2em; align-items:flex-end; border:0; border-radius:0; background:var(--shape-color); color:#fff; clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%); }
+.paper-body .shape-hexagon{ width:186px; height:142px; min-height:0; border:0; border-radius:0; background:var(--shape-color); color:#fff; clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%); }
+.paper-body .shape-chevron{ width:190px; min-height:76px; border:0; border-radius:0; background:var(--shape-color); color:#fff; clip-path:polygon(0 0,70% 0,100% 50%,70% 100%,0 100%,30% 50%); }
+.paper-body .shape-trapezoid{ width:190px; min-height:80px; border:0; border-radius:0; background:var(--shape-color); color:#fff; clip-path:polygon(20% 0,80% 0,100% 100%,0 100%); }
+.paper-body .shape-parallelogram{ width:196px; min-height:80px; border:0; border-radius:0; background:var(--shape-color); color:#fff; clip-path:polygon(22% 0,100% 0,78% 100%,0 100%); }
+.paper-body .shape-terminus{ border-radius:var(--radius-pill); padding-inline:2.2em; }
+.paper-body .shape-dot{ width:46px; height:46px; min-height:0; padding:0; border-radius:50%; }
+.paper-body .shape-cloud{ border-radius:50% 50% 45% 55% / 55% 45% 55% 45%; }
+.paper-body .shape-callout{ position:relative; border-radius:10px; }
+.paper-body .shape-callout::after{ content:""; position:absolute; inset-inline-start:28px; bottom:-13px; border:8px solid transparent; border-top-color:var(--shape-color,var(--accent)); }
+.paper-body .shape-cross{ width:150px; height:150px; min-height:0; padding:0; border:0; border-radius:0; background:var(--shape-color); clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%); }
+.paper-body .shape-check{ width:170px; height:120px; min-height:0; padding:0; border:0; border-radius:0; background:var(--shape-color); clip-path:polygon(8% 52%,34% 78%,92% 12%,100% 22%,34% 96%,0 62%); }
+/* اتجاهات الأسهم وأنماط الحدود */
+.paper-body .shape-arrow.arr-left{ clip-path:polygon(0 50%,25% 0,25% 20%,100% 20%,100% 80%,25% 80%,25% 100%); }
+.paper-body .shape-arrow.arr-both{ clip-path:polygon(0 50%,20% 0,20% 20%,80% 20%,80% 0,100% 50%,80% 100%,80% 80%,20% 80%,20% 100%); }
+.paper-body .shape.stroke-dashed{ border-style:dashed; }
+.paper-body .shape.stroke-dotted{ border-style:dotted; }
+.paper-body .shape.fill-none{ background:transparent !important; color:var(--shape-color,var(--navy)); }
+/* الرسم الحر */
+.doc-figure.drawing{ padding:6px; border:0; background:transparent; }
+.doc-figure.drawing svg{ display:block; width:100%; max-width:680px; height:auto; margin:auto; overflow:visible; }
+.shape-tabs{ display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px; }
+.shape-tab{ padding:4px 10px; border:1px solid var(--ui-line); border-radius:6px; background:var(--ui); color:var(--ui-ink); font:700 11px var(--font-body); cursor:pointer; }
+.shape-tab.active{ background:var(--ui-accent); border-color:var(--ui-accent); color:#fff; }
+.shape-style-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+.draw-panel{ padding:6px; border:1px solid var(--ui-line); border-radius:8px; background:var(--ui); }
+.draw-pad{ display:block; width:100%; height:180px; border:1px dashed var(--ui-line); border-radius:6px; background:#fff; cursor:crosshair; touch-action:none; }
+.draw-controls{ display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap; }
+.draw-controls .mini-color{ width:34px; height:26px; padding:2px; }
 
 /* صفحة فارغة */
 .blank-paper{ justify-content:flex-start; }
@@ -2001,6 +2032,18 @@ dialog::backdrop{
   width:26px; height:26px; border:0; border-radius:0; background:currentColor;
   clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
 }
+.shape-option .shape-preview.diamond{ width:24px; height:24px; border:0; border-radius:0; background:currentColor; clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); }
+.shape-option .shape-preview.terminus{ border-radius:var(--radius-pill); }
+.shape-option .shape-preview.parallelogram{ width:28px; border:0; border-radius:0; background:currentColor; clip-path:polygon(22% 0,100% 0,78% 100%,0 100%); }
+.shape-option .shape-preview.hexagon{ width:28px; border:0; border-radius:0; background:currentColor; clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%); }
+.shape-option .shape-preview.chevron{ width:28px; border:0; border-radius:0; background:currentColor; clip-path:polygon(0 0,70% 0,100% 50%,70% 100%,0 100%,30% 50%); }
+.shape-option .shape-preview.trapezoid{ width:28px; border:0; border-radius:0; background:currentColor; clip-path:polygon(20% 0,80% 0,100% 100%,0 100%); }
+.shape-option .shape-preview.dot{ width:18px; height:18px; border-radius:50%; }
+.shape-option .shape-preview.cloud{ border-radius:50% 50% 45% 55% / 55% 45% 55% 45%; }
+.shape-option .shape-preview.callout{ border-radius:6px; position:relative; }
+.shape-option .shape-preview.pentagon{ width:26px; height:26px; border:0; border-radius:0; background:currentColor; clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%); }
+.shape-option .shape-preview.cross{ width:22px; height:22px; border:0; border-radius:0; background:currentColor; clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%); }
+.shape-option .shape-preview.check{ width:26px; height:20px; border:0; border-radius:0; background:currentColor; clip-path:polygon(8% 52%,34% 78%,92% 12%,100% 22%,34% 96%,0 62%); }
 
 /* ============================================================
    09 — المعاينة والتنبيهات
@@ -5652,14 +5695,72 @@ body[data-night="on"]{
       </div>
       <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
+    <div class="shape-tabs" id="shapeTabs" role="tablist" aria-label="أدوات الرسم">
+      <button class="shape-tab active" type="button" data-shapetab="basic">أساسيات</button>
+      <button class="shape-tab" type="button" data-shapetab="flow">تدفق</button>
+      <button class="shape-tab" type="button" data-shapetab="decor">زخارف</button>
+      <button class="shape-tab" type="button" data-shapetab="draw">رسم حر</button>
+    </div>
     <div class="shape-picker" id="shapePicker" role="radiogroup" aria-label="نوع الشكل">
-      <button class="shape-option active" type="button" data-shape="box" role="radio" aria-checked="true"><span class="shape-preview"></span>مستطيل</button>
-      <button class="shape-option" type="button" data-shape="round" role="radio" aria-checked="false"><span class="shape-preview round"></span>زوايا ناعمة</button>
-      <button class="shape-option" type="button" data-shape="circle" role="radio" aria-checked="false"><span class="shape-preview circle"></span>دائرة</button>
-      <button class="shape-option" type="button" data-shape="arrow" role="radio" aria-checked="false"><span class="shape-preview arrow"></span>سهم</button>
-      <button class="shape-option" type="button" data-shape="line" role="radio" aria-checked="false"><span class="shape-preview line"></span>خط</button>
-      <button class="shape-option" type="button" data-shape="triangle" role="radio" aria-checked="false"><span class="shape-preview triangle"></span>مثلث</button>
-      <button class="shape-option" type="button" data-shape="star" role="radio" aria-checked="false"><span class="shape-preview star"></span>نجمة</button>
+      <button class="shape-option active" type="button" data-shape="box" data-cat="basic" role="radio" aria-checked="true"><span class="shape-preview"></span>مستطيل</button>
+      <button class="shape-option" type="button" data-shape="round" data-cat="basic" role="radio" aria-checked="false"><span class="shape-preview round"></span>زوايا ناعمة</button>
+      <button class="shape-option" type="button" data-shape="circle" data-cat="basic" role="radio" aria-checked="false"><span class="shape-preview circle"></span>دائرة</button>
+      <button class="shape-option" type="button" data-shape="arrow" data-cat="basic flow" role="radio" aria-checked="false"><span class="shape-preview arrow"></span>سهم</button>
+      <button class="shape-option" type="button" data-shape="line" data-cat="basic" role="radio" aria-checked="false"><span class="shape-preview line"></span>خط</button>
+      <button class="shape-option" type="button" data-shape="triangle" data-cat="basic" role="radio" aria-checked="false"><span class="shape-preview triangle"></span>مثلث</button>
+      <button class="shape-option" type="button" data-shape="star" data-cat="basic decor" role="radio" aria-checked="false"><span class="shape-preview star"></span>نجمة</button>
+      <button class="shape-option" type="button" data-shape="diamond" data-cat="basic flow" role="radio" aria-checked="false"><span class="shape-preview diamond"></span>معين (قرار)</button>
+      <button class="shape-option" type="button" data-shape="terminus" data-cat="basic flow" role="radio" aria-checked="false"><span class="shape-preview terminus"></span>نهاية</button>
+      <button class="shape-option" type="button" data-shape="parallelogram" data-cat="flow" role="radio" aria-checked="false"><span class="shape-preview parallelogram"></span>بيانات</button>
+      <button class="shape-option" type="button" data-shape="hexagon" data-cat="flow decor" role="radio" aria-checked="false"><span class="shape-preview hexagon"></span>سداسي</button>
+      <button class="shape-option" type="button" data-shape="chevron" data-cat="flow decor" role="radio" aria-checked="false"><span class="shape-preview chevron"></span>سهم مركّب</button>
+      <button class="shape-option" type="button" data-shape="trapezoid" data-cat="flow" role="radio" aria-checked="false"><span class="shape-preview trapezoid"></span>شبه منحرف</button>
+      <button class="shape-option" type="button" data-shape="dot" data-cat="flow" role="radio" aria-checked="false"><span class="shape-preview dot"></span>نقطة وصل</button>
+      <button class="shape-option" type="button" data-shape="cloud" data-cat="decor" role="radio" aria-checked="false"><span class="shape-preview cloud"></span>سحابة</button>
+      <button class="shape-option" type="button" data-shape="callout" data-cat="decor" role="radio" aria-checked="false"><span class="shape-preview callout"></span>فقاعة حوار</button>
+      <button class="shape-option" type="button" data-shape="pentagon" data-cat="decor" role="radio" aria-checked="false"><span class="shape-preview pentagon"></span>خماسي</button>
+      <button class="shape-option" type="button" data-shape="cross" data-cat="decor" role="radio" aria-checked="false"><span class="shape-preview cross"></span>علامة ✕</button>
+      <button class="shape-option" type="button" data-shape="check" data-cat="decor" role="radio" aria-checked="false"><span class="shape-preview check"></span>علامة ✓</button>
+    </div>
+    <div class="draw-panel" id="drawPanel" hidden>
+      <canvas id="drawPad" class="draw-pad" width="680" height="180" title="مساحة الرسم الحر"></canvas>
+      <div class="draw-controls">
+        <input type="color" class="mini-color" id="drawColor" value="#16283d" aria-label="لون الرسم" />
+        <select id="drawWidth" aria-label="سماكة القلم">
+          <option value="2">رفيع</option>
+          <option value="3" selected>متوسط</option>
+          <option value="5">عريض</option>
+          <option value="8">عريض جدًا</option>
+        </select>
+        <button class="btn btn-soft btn-sm" type="button" id="drawUndo">تراجع</button>
+        <button class="btn btn-soft btn-sm" type="button" id="drawClear">مسح</button>
+        <button class="btn btn-primary btn-sm" type="button" id="drawInsert">إدراج الرسم</button>
+      </div>
+    </div>
+    <div class="shape-style-grid">
+      <div class="field">
+        <label for="shapeArrowDir">اتجاه السهم</label>
+        <select id="shapeArrowDir">
+          <option value="">يمين (افتراضي)</option>
+          <option value="arr-left">يسار</option>
+          <option value="arr-both">الاتجاهان</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="shapeStroke">نمط الحد</label>
+        <select id="shapeStroke">
+          <option value="">مستمر</option>
+          <option value="stroke-dashed">متقطع</option>
+          <option value="stroke-dotted">نقطي</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="shapeFill">المظهر</label>
+        <select id="shapeFill">
+          <option value="">مملوء</option>
+          <option value="fill-none">مخطط فقط</option>
+        </select>
+      </div>
     </div>
     <div class="field">
       <label for="shapeText">النص داخل الشكل <span class="hint">(اختياري)</span></label>
@@ -6459,6 +6560,9 @@ const ALLOWED_CLASSES = new Set([
   'doc-figure','doc-img','img-full','img-lg','img-md','img-sm','img-center','img-right','img-left',
   'img-frame-none','img-frame-thin','img-frame-shadow','img-frame-round','img-frame-double','img-frame-paper','img-frame-polaroid',
   'shape','shape-box','shape-round','shape-circle','shape-arrow','shape-line','shape-triangle','shape-star',
+  'shape-diamond','shape-terminus','shape-parallelogram','shape-hexagon','shape-chevron','shape-trapezoid',
+  'shape-dot','shape-cloud','shape-callout','shape-pentagon','shape-cross','shape-check',
+  'arr-left','arr-both','stroke-dashed','stroke-dotted','fill-none','drawing',
   'shape-coral','shape-green','shape-navy','shape-purple','shape-amber','shape-rose',
   'bd-none','bd-solid','bd-double','bd-dashed','bd-dotted','bd-rounded','bd-shadow','bd-gradient','bd-glow',
   'align-right','align-center','align-left','align-justify',
@@ -7346,6 +7450,17 @@ const shapePicker     = $('#shapePicker');
 const shapeText       = $('#shapeText');
 const shapeColor      = $('#shapeColor');
 const shapeInsertBtn  = $('#shapeInsertBtn');
+const shapeTabs       = $('#shapeTabs');
+const shapeArrowDir   = $('#shapeArrowDir');
+const shapeStroke     = $('#shapeStroke');
+const shapeFill       = $('#shapeFill');
+const drawPanel       = $('#drawPanel');
+const drawPad         = $('#drawPad');
+const drawColor       = $('#drawColor');
+const drawWidth       = $('#drawWidth');
+const drawUndoBtn     = $('#drawUndo');
+const drawClearBtn    = $('#drawClear');
+const drawInsertBtn   = $('#drawInsert');
 const symbolDialog    = $('#symbolDialog');
 const symbolGrid      = $('#symbolGrid');
 const noteDialog      = $('#noteDialog');
@@ -14586,13 +14701,62 @@ if (frameWidthEl) {
   });
 }
 
-/* ---------- الأشكال ---------- */
+/* ---------- الأشكال أدوات الرسم ---------- */
 let selectedShape = 'box';
+let drawStrokes = [];
+let drawingNow = false;
+let activeStroke = null;
+
+function redrawPad() {
+  if (!drawPad) return;
+  const ctx = drawPad.getContext('2d');
+  ctx.clearRect(0, 0, drawPad.width, drawPad.height);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  if (!drawStrokes.length) return;
+  drawStrokes.forEach(stroke => {
+    if (!stroke.points.length) return;
+    ctx.strokeStyle = stroke.color;
+    ctx.lineWidth = stroke.width;
+    ctx.beginPath();
+    stroke.points.forEach((pt, i) => i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y));
+    if (stroke.points.length === 1) ctx.lineTo(stroke.points[0].x + .1, stroke.points[0].y + .1);
+    ctx.stroke();
+  });
+}
+
+function padPoint(event) {
+  const r = drawPad.getBoundingClientRect();
+  return {
+    x: (event.clientX - r.left) * drawPad.width / r.width,
+    y: (event.clientY - r.top) * drawPad.height / r.height
+  };
+}
+
+function setShapeTab(cat) {
+  if (shapeTabs) shapeTabs.querySelectorAll('.shape-tab').forEach(t => t.classList.toggle('active', t.dataset.shapetab === cat));
+  const isDraw = cat === 'draw';
+  if (shapePicker) {
+    shapePicker.hidden = isDraw;
+    $$('.shape-option', shapePicker).forEach(opt => {
+      opt.hidden = isDraw || !(opt.dataset.cat || '').split(/\s+/).includes(cat);
+    });
+  }
+  if (drawPanel) drawPanel.hidden = !isDraw;
+  if (isDraw) redrawPad();
+}
 
 function openShapeDialog() {
   selectedShape = 'box';
   shapeText.value = '';
   shapeColor.value = 'navy';
+  if (shapeArrowDir) shapeArrowDir.value = '';
+  if (shapeStroke) shapeStroke.value = '';
+  if (shapeFill) shapeFill.value = '';
+  drawStrokes = [];
+  activeStroke = null;
+  redrawPad();
+  setShapeTab('basic');
   $$('.shape-option', shapePicker).forEach(btn => {
     const active = btn.dataset.shape === 'box';
     btn.classList.toggle('active', active);
@@ -14601,6 +14765,44 @@ function openShapeDialog() {
   shapeDialog.showModal();
   setTimeout(() => shapeText.focus(), 60);
 }
+
+if (shapeTabs) shapeTabs.addEventListener('click', event => {
+  const tab = event.target.closest('[data-shapetab]');
+  if (tab) setShapeTab(tab.dataset.shapetab);
+});
+
+if (drawPad) {
+  drawPad.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    try { drawPad.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
+    drawingNow = true;
+    activeStroke = {
+      color: drawColor ? drawColor.value : '#16283d',
+      width: Number(drawWidth ? drawWidth.value : 3),
+      points: [padPoint(event)]
+    };
+    drawStrokes.push(activeStroke);
+    redrawPad();
+  });
+  drawPad.addEventListener('pointermove', event => {
+    if (!drawingNow || !activeStroke) return;
+    activeStroke.points.push(padPoint(event));
+    redrawPad();
+  });
+  const stop = () => { drawingNow = false; activeStroke = null; };
+  drawPad.addEventListener('pointerup', stop);
+  drawPad.addEventListener('pointercancel', stop);
+  drawPad.addEventListener('pointerleave', stop);
+}
+if (drawUndoBtn) drawUndoBtn.addEventListener('click', () => { drawStrokes.pop(); redrawPad(); });
+if (drawClearBtn) drawClearBtn.addEventListener('click', () => { drawStrokes = []; redrawPad(); });
+if (drawInsertBtn) drawInsertBtn.addEventListener('click', () => {
+  if (!drawStrokes.length || !drawPad) { toast('ارسم شيئًا أولًا.', 'error'); return; }
+  const data = drawPad.toDataURL('image/png');
+  insertHtml('<div class="doc-figure"><img src="' + data + '" alt="رسم حر"></div><p><br></p>');
+  shapeDialog.close();
+  toast('أُدرج الرسم.');
+});
 
 shapePicker.addEventListener('click', event => {
   const btn = event.target.closest('[data-shape]');
@@ -14618,7 +14820,10 @@ shapeInsertBtn.addEventListener('click', () => {
   const color = shapeHex ? 'custom' : (shapeColor.value || 'navy');
   const text = shapeText.value.trim() || 'اكتب هنا';
   const customStyle = shapeHex ? ' style="--shape-color:' + shapeHex + ';--shape-soft:' + shapeHex + '26"' : '';
-  insertHtml('<div class="shape shape-' + selectedShape + ' shape-' + color + '"' + customStyle + '>' + esc(text) + '</div><p><br></p>');
+  const styles = [shapeArrowDir && shapeArrowDir.value, shapeStroke && shapeStroke.value, shapeFill && shapeFill.value]
+    .filter(Boolean).join(' ');
+  const cls = ['shape', 'shape-' + selectedShape, 'shape-' + color, styles].filter(Boolean).join(' ');
+  insertHtml('<div class="' + cls + '"' + customStyle + '>' + esc(text) + '</div><p><br></p>');
   shapeDialog.close();
   toast('أُدرج الشكل. انقر داخله لتعديل النص.');
 });

@@ -132,6 +132,30 @@ test('version badge is 1.2.8 not v3', () => {
   assert.equal(pkg.version, '1.2.8');
 });
 
+test('drawing tools include shapes, styles and freehand canvas', () => {
+  const tpl = readFileSync(root + 'template.html', 'utf8');
+  for (const tab of ['basic', 'flow', 'decor', 'draw']) {
+    assert.match(tpl, new RegExp('data-shapetab="' + tab + '"'), 'missing tab ' + tab);
+  }
+  for (const id of ['shapeTabs', 'shapePicker', 'drawPad', 'drawColor', 'drawWidth', 'drawUndo', 'drawClear', 'drawInsert', 'shapeArrowDir', 'shapeStroke', 'shapeFill']) {
+    assert.match(tpl, new RegExp('id="' + id + '"'), 'missing ' + id);
+  }
+  const shapes = [...tpl.matchAll(/data-shape="([^"]+)"/g)].map(m => m[1]);
+  assert.ok(shapes.length >= 15, 'expanded shape gallery, found ' + shapes.length);
+  for (const shape of ['diamond', 'parallelogram', 'hexagon', 'chevron', 'cloud', 'callout', 'cross', 'check']) {
+    assert.ok(shapes.includes(shape), 'missing shape ' + shape);
+  }
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  assert.ok(app.includes('function redrawPad'));
+  assert.ok(app.includes("drawPad.toDataURL('image/png')"));
+  assert.ok(app.includes('function setShapeTab'));
+  assert.ok(app.includes('stroke-dashed') && app.includes('arr-both'));
+  const css = readFileSync(root + 'styles/app.css', 'utf8');
+  assert.ok(css.includes('.paper-body .shape-diamond{'));
+  assert.ok(css.includes('.draw-pad{'));
+  assert.ok(css.includes('.shape-tabs{'));
+});
+
 test('equation editor has Mathcha-style tools', () => {
   const tpl = readFileSync(root + 'template.html', 'utf8');
   for (const id of ['eqTabs', 'eqPalette', 'eqLive', 'eqLatex', 'eqLatexApply', 'eqInsertBtn']) {

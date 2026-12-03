@@ -1637,6 +1637,37 @@ body[data-view="editor"] #libraryView{ display:none !important; }
   background:var(--shape-color,var(--accent)); color:#fff;
   clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
 }
+/* معرض أشكال موسّع (مخططات تدفق وزخارف) */
+.paper-body .shape-diamond{ width:180px; height:150px; min-height:0; padding:1.4em; border:0; border-radius:0; background:var(--shape-color); color:#fff; clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); }
+.paper-body .shape-pentagon{ width:176px; height:160px; min-height:0; padding:0 1.4em 1.2em; align-items:flex-end; border:0; border-radius:0; background:var(--shape-color); color:#fff; clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%); }
+.paper-body .shape-hexagon{ width:186px; height:142px; min-height:0; border:0; border-radius:0; background:var(--shape-color); color:#fff; clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%); }
+.paper-body .shape-chevron{ width:190px; min-height:76px; border:0; border-radius:0; background:var(--shape-color); color:#fff; clip-path:polygon(0 0,70% 0,100% 50%,70% 100%,0 100%,30% 50%); }
+.paper-body .shape-trapezoid{ width:190px; min-height:80px; border:0; border-radius:0; background:var(--shape-color); color:#fff; clip-path:polygon(20% 0,80% 0,100% 100%,0 100%); }
+.paper-body .shape-parallelogram{ width:196px; min-height:80px; border:0; border-radius:0; background:var(--shape-color); color:#fff; clip-path:polygon(22% 0,100% 0,78% 100%,0 100%); }
+.paper-body .shape-terminus{ border-radius:var(--radius-pill); padding-inline:2.2em; }
+.paper-body .shape-dot{ width:46px; height:46px; min-height:0; padding:0; border-radius:50%; }
+.paper-body .shape-cloud{ border-radius:50% 50% 45% 55% / 55% 45% 55% 45%; }
+.paper-body .shape-callout{ position:relative; border-radius:10px; }
+.paper-body .shape-callout::after{ content:""; position:absolute; inset-inline-start:28px; bottom:-13px; border:8px solid transparent; border-top-color:var(--shape-color,var(--accent)); }
+.paper-body .shape-cross{ width:150px; height:150px; min-height:0; padding:0; border:0; border-radius:0; background:var(--shape-color); clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%); }
+.paper-body .shape-check{ width:170px; height:120px; min-height:0; padding:0; border:0; border-radius:0; background:var(--shape-color); clip-path:polygon(8% 52%,34% 78%,92% 12%,100% 22%,34% 96%,0 62%); }
+/* اتجاهات الأسهم وأنماط الحدود */
+.paper-body .shape-arrow.arr-left{ clip-path:polygon(0 50%,25% 0,25% 20%,100% 20%,100% 80%,25% 80%,25% 100%); }
+.paper-body .shape-arrow.arr-both{ clip-path:polygon(0 50%,20% 0,20% 20%,80% 20%,80% 0,100% 50%,80% 100%,80% 80%,20% 80%,20% 100%); }
+.paper-body .shape.stroke-dashed{ border-style:dashed; }
+.paper-body .shape.stroke-dotted{ border-style:dotted; }
+.paper-body .shape.fill-none{ background:transparent !important; color:var(--shape-color,var(--navy)); }
+/* الرسم الحر */
+.doc-figure.drawing{ padding:6px; border:0; background:transparent; }
+.doc-figure.drawing svg{ display:block; width:100%; max-width:680px; height:auto; margin:auto; overflow:visible; }
+.shape-tabs{ display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px; }
+.shape-tab{ padding:4px 10px; border:1px solid var(--ui-line); border-radius:6px; background:var(--ui); color:var(--ui-ink); font:700 11px var(--font-body); cursor:pointer; }
+.shape-tab.active{ background:var(--ui-accent); border-color:var(--ui-accent); color:#fff; }
+.shape-style-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+.draw-panel{ padding:6px; border:1px solid var(--ui-line); border-radius:8px; background:var(--ui); }
+.draw-pad{ display:block; width:100%; height:180px; border:1px dashed var(--ui-line); border-radius:6px; background:#fff; cursor:crosshair; touch-action:none; }
+.draw-controls{ display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap; }
+.draw-controls .mini-color{ width:34px; height:26px; padding:2px; }
 
 /* صفحة فارغة */
 .blank-paper{ justify-content:flex-start; }
@@ -1970,6 +2001,18 @@ dialog::backdrop{
   width:26px; height:26px; border:0; border-radius:0; background:currentColor;
   clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
 }
+.shape-option .shape-preview.diamond{ width:24px; height:24px; border:0; border-radius:0; background:currentColor; clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); }
+.shape-option .shape-preview.terminus{ border-radius:var(--radius-pill); }
+.shape-option .shape-preview.parallelogram{ width:28px; border:0; border-radius:0; background:currentColor; clip-path:polygon(22% 0,100% 0,78% 100%,0 100%); }
+.shape-option .shape-preview.hexagon{ width:28px; border:0; border-radius:0; background:currentColor; clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%); }
+.shape-option .shape-preview.chevron{ width:28px; border:0; border-radius:0; background:currentColor; clip-path:polygon(0 0,70% 0,100% 50%,70% 100%,0 100%,30% 50%); }
+.shape-option .shape-preview.trapezoid{ width:28px; border:0; border-radius:0; background:currentColor; clip-path:polygon(20% 0,80% 0,100% 100%,0 100%); }
+.shape-option .shape-preview.dot{ width:18px; height:18px; border-radius:50%; }
+.shape-option .shape-preview.cloud{ border-radius:50% 50% 45% 55% / 55% 45% 55% 45%; }
+.shape-option .shape-preview.callout{ border-radius:6px; position:relative; }
+.shape-option .shape-preview.pentagon{ width:26px; height:26px; border:0; border-radius:0; background:currentColor; clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%); }
+.shape-option .shape-preview.cross{ width:22px; height:22px; border:0; border-radius:0; background:currentColor; clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%); }
+.shape-option .shape-preview.check{ width:26px; height:20px; border:0; border-radius:0; background:currentColor; clip-path:polygon(8% 52%,34% 78%,92% 12%,100% 22%,34% 96%,0 62%); }
 
 /* ============================================================
    09 — المعاينة والتنبيهات

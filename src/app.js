@@ -168,6 +168,9 @@ const ALLOWED_CLASSES = new Set([
   'doc-figure','doc-img','img-full','img-lg','img-md','img-sm','img-center','img-right','img-left',
   'img-frame-none','img-frame-thin','img-frame-shadow','img-frame-round','img-frame-double','img-frame-paper','img-frame-polaroid',
   'shape','shape-box','shape-round','shape-circle','shape-arrow','shape-line','shape-triangle','shape-star',
+  'shape-diamond','shape-terminus','shape-parallelogram','shape-hexagon','shape-chevron','shape-trapezoid',
+  'shape-dot','shape-cloud','shape-callout','shape-pentagon','shape-cross','shape-check',
+  'arr-left','arr-both','stroke-dashed','stroke-dotted','fill-none','drawing',
   'shape-coral','shape-green','shape-navy','shape-purple','shape-amber','shape-rose',
   'bd-none','bd-solid','bd-double','bd-dashed','bd-dotted','bd-rounded','bd-shadow','bd-gradient','bd-glow',
   'align-right','align-center','align-left','align-justify',
@@ -1055,6 +1058,17 @@ const shapePicker     = $('#shapePicker');
 const shapeText       = $('#shapeText');
 const shapeColor      = $('#shapeColor');
 const shapeInsertBtn  = $('#shapeInsertBtn');
+const shapeTabs       = $('#shapeTabs');
+const shapeArrowDir   = $('#shapeArrowDir');
+const shapeStroke     = $('#shapeStroke');
+const shapeFill       = $('#shapeFill');
+const drawPanel       = $('#drawPanel');
+const drawPad         = $('#drawPad');
+const drawColor       = $('#drawColor');
+const drawWidth       = $('#drawWidth');
+const drawUndoBtn     = $('#drawUndo');
+const drawClearBtn    = $('#drawClear');
+const drawInsertBtn   = $('#drawInsert');
 const symbolDialog    = $('#symbolDialog');
 const symbolGrid      = $('#symbolGrid');
 const noteDialog      = $('#noteDialog');
@@ -8295,13 +8309,62 @@ if (frameWidthEl) {
   });
 }
 
-/* ---------- الأشكال ---------- */
+/* ---------- الأشكال أدوات الرسم ---------- */
 let selectedShape = 'box';
+let drawStrokes = [];
+let drawingNow = false;
+let activeStroke = null;
+
+function redrawPad() {
+  if (!drawPad) return;
+  const ctx = drawPad.getContext('2d');
+  ctx.clearRect(0, 0, drawPad.width, drawPad.height);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  if (!drawStrokes.length) return;
+  drawStrokes.forEach(stroke => {
+    if (!stroke.points.length) return;
+    ctx.strokeStyle = stroke.color;
+    ctx.lineWidth = stroke.width;
+    ctx.beginPath();
+    stroke.points.forEach((pt, i) => i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y));
+    if (stroke.points.length === 1) ctx.lineTo(stroke.points[0].x + .1, stroke.points[0].y + .1);
+    ctx.stroke();
+  });
+}
+
+function padPoint(event) {
+  const r = drawPad.getBoundingClientRect();
+  return {
+    x: (event.clientX - r.left) * drawPad.width / r.width,
+    y: (event.clientY - r.top) * drawPad.height / r.height
+  };
+}
+
+function setShapeTab(cat) {
+  if (shapeTabs) shapeTabs.querySelectorAll('.shape-tab').forEach(t => t.classList.toggle('active', t.dataset.shapetab === cat));
+  const isDraw = cat === 'draw';
+  if (shapePicker) {
+    shapePicker.hidden = isDraw;
+    $$('.shape-option', shapePicker).forEach(opt => {
+      opt.hidden = isDraw || !(opt.dataset.cat || '').split(/\s+/).includes(cat);
+    });
+  }
+  if (drawPanel) drawPanel.hidden = !isDraw;
+  if (isDraw) redrawPad();
+}
 
 function openShapeDialog() {
   selectedShape = 'box';
   shapeText.value = '';
   shapeColor.value = 'navy';
+  if (shapeArrowDir) shapeArrowDir.value = '';
+  if (shapeStroke) shapeStroke.value = '';
+  if (shapeFill) shapeFill.value = '';
+  drawStrokes = [];
+  activeStroke = null;
+  redrawPad();
+  setShapeTab('basic');
   $$('.shape-option', shapePicker).forEach(btn => {
     const active = btn.dataset.shape === 'box';
     btn.classList.toggle('active', active);
@@ -8310,6 +8373,44 @@ function openShapeDialog() {
   shapeDialog.showModal();
   setTimeout(() => shapeText.focus(), 60);
 }
+
+if (shapeTabs) shapeTabs.addEventListener('click', event => {
+  const tab = event.target.closest('[data-shapetab]');
+  if (tab) setShapeTab(tab.dataset.shapetab);
+});
+
+if (drawPad) {
+  drawPad.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    try { drawPad.setPointerCapture(event.pointerId); } catch (err) { /* ignore */ }
+    drawingNow = true;
+    activeStroke = {
+      color: drawColor ? drawColor.value : '#16283d',
+      width: Number(drawWidth ? drawWidth.value : 3),
+      points: [padPoint(event)]
+    };
+    drawStrokes.push(activeStroke);
+    redrawPad();
+  });
+  drawPad.addEventListener('pointermove', event => {
+    if (!drawingNow || !activeStroke) return;
+    activeStroke.points.push(padPoint(event));
+    redrawPad();
+  });
+  const stop = () => { drawingNow = false; activeStroke = null; };
+  drawPad.addEventListener('pointerup', stop);
+  drawPad.addEventListener('pointercancel', stop);
+  drawPad.addEventListener('pointerleave', stop);
+}
+if (drawUndoBtn) drawUndoBtn.addEventListener('click', () => { drawStrokes.pop(); redrawPad(); });
+if (drawClearBtn) drawClearBtn.addEventListener('click', () => { drawStrokes = []; redrawPad(); });
+if (drawInsertBtn) drawInsertBtn.addEventListener('click', () => {
+  if (!drawStrokes.length || !drawPad) { toast('ارسم شيئًا أولًا.', 'error'); return; }
+  const data = drawPad.toDataURL('image/png');
+  insertHtml('<div class="doc-figure"><img src="' + data + '" alt="رسم حر"></div><p><br></p>');
+  shapeDialog.close();
+  toast('أُدرج الرسم.');
+});
 
 shapePicker.addEventListener('click', event => {
   const btn = event.target.closest('[data-shape]');
@@ -8327,7 +8428,10 @@ shapeInsertBtn.addEventListener('click', () => {
   const color = shapeHex ? 'custom' : (shapeColor.value || 'navy');
   const text = shapeText.value.trim() || 'اكتب هنا';
   const customStyle = shapeHex ? ' style="--shape-color:' + shapeHex + ';--shape-soft:' + shapeHex + '26"' : '';
-  insertHtml('<div class="shape shape-' + selectedShape + ' shape-' + color + '"' + customStyle + '>' + esc(text) + '</div><p><br></p>');
+  const styles = [shapeArrowDir && shapeArrowDir.value, shapeStroke && shapeStroke.value, shapeFill && shapeFill.value]
+    .filter(Boolean).join(' ');
+  const cls = ['shape', 'shape-' + selectedShape, 'shape-' + color, styles].filter(Boolean).join(' ');
+  insertHtml('<div class="' + cls + '"' + customStyle + '>' + esc(text) + '</div><p><br></p>');
   shapeDialog.close();
   toast('أُدرج الشكل. انقر داخله لتعديل النص.');
 });
