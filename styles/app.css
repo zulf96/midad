@@ -1668,6 +1668,18 @@ body[data-view="editor"] #libraryView{ display:none !important; }
 .draw-pad{ display:block; width:100%; height:180px; border:1px dashed var(--ui-line); border-radius:6px; background:#fff; cursor:crosshair; touch-action:none; }
 .draw-controls{ display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap; }
 .draw-controls .mini-color{ width:34px; height:26px; padding:2px; }
+/* الرسوم الرياضية (دوال/محاور/هندسة/مخططات) */
+.math-figure{ margin:1.3em auto; padding:8px; text-align:center; break-inside:avoid; }
+.math-figure svg{ display:block; width:100%; max-width:760px; height:auto; margin:auto; overflow:visible; font-family:var(--font-math); }
+.math-figure figcaption{ font:700 11px var(--font-body); color:var(--muted); margin-top:4px; }
+.math-tabs{ display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px; }
+.math-tab{ padding:4px 10px; border:1px solid var(--ui-line); border-radius:6px; background:var(--ui); color:var(--ui-ink); font:700 11px var(--font-body); cursor:pointer; }
+.math-tab.active{ background:var(--ui-accent); border-color:var(--ui-accent); color:#fff; }
+.math-controls{ display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; }
+.math-preview{ min-height:210px; margin-top:8px; padding:6px; border:1px dashed var(--ui-line); border-radius:8px; background:#fff; overflow:auto; }
+.math-gallery{ display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:6px; margin-top:8px; }
+.math-choice{ min-height:38px; border:1px solid var(--ui-line); border-radius:6px; background:var(--ui); color:var(--ui-ink); font:700 11px var(--font-body); cursor:pointer; }
+.math-choice.active{ border-color:var(--ui-accent); background:var(--ui-accent-soft,#f3e2d3); color:var(--ui-accent); }
 
 /* صفحة فارغة */
 .blank-paper{ justify-content:flex-start; }

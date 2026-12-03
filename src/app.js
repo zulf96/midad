@@ -144,11 +144,12 @@ const ALLOWED_TAGS = new Set([
   'strong','b','em','i','u','s','strike','sup','sub','small','mark','code','pre',
   'ul','ol','li','blockquote','a','table','thead','tbody','tfoot','tr','th','td','caption',
   'colgroup','col',
-  'figure','figcaption','img'
+  'figure','figcaption','img',
+  'svg','g','path','rect','circle','ellipse','line','polyline','polygon','text','tspan','defs','marker'
 ]);
 const DROP_TAGS = new Set([
   'script','style','iframe','object','embed','link','meta','base','form','input','button',
-  'textarea','select','option','svg','math','video','audio','source','canvas','noscript','template'
+  'textarea','select','option','math','video','audio','source','canvas','noscript','template'
 ]);
 const ALLOWED_CLASSES = new Set([
   'eq','expr','op','frac','top','bottom','sqrt','radical','radicand','lims','inline-eq',
@@ -170,7 +171,7 @@ const ALLOWED_CLASSES = new Set([
   'shape','shape-box','shape-round','shape-circle','shape-arrow','shape-line','shape-triangle','shape-star',
   'shape-diamond','shape-terminus','shape-parallelogram','shape-hexagon','shape-chevron','shape-trapezoid',
   'shape-dot','shape-cloud','shape-callout','shape-pentagon','shape-cross','shape-check',
-  'arr-left','arr-both','stroke-dashed','stroke-dotted','fill-none','drawing',
+  'arr-left','arr-both','stroke-dashed','stroke-dotted','fill-none','drawing','math-figure',
   'shape-coral','shape-green','shape-navy','shape-purple','shape-amber','shape-rose',
   'bd-none','bd-solid','bd-double','bd-dashed','bd-dotted','bd-rounded','bd-shadow','bd-gradient','bd-glow',
   'align-right','align-center','align-left','align-justify',
@@ -184,7 +185,8 @@ const ALLOWED_CLASSES = new Set([
   'movable','dragging',
   'fn-ref','fn-item','fn-num','notes-block','doc-caption','cap-num','xref','xref-flash','comment-anchor','review-track-on','diff-del','diff-ins','spell-error','spell-word','spell-sug','spell-row','proof-on','heading-7','heading-8','heading-9','grammar-row'
 ]);
-const ALLOWED_ATTRS = new Set(['class','href','target','rel','dir','colspan','rowspan','span','title','src','alt','data-move','data-fn','data-kind','data-notes','data-cap-id','data-cap-n','data-ref','data-ref-id','data-comment-id']);
+const ALLOWED_ATTRS = new Set(['class','href','target','rel','dir','colspan','rowspan','span','title','src','alt','data-move','data-fn','data-kind','data-notes','data-cap-id','data-cap-n','data-ref','data-ref-id','data-comment-id',
+  'viewbox','d','cx','cy','r','rx','ry','x','y','x1','x2','y1','y2','points','stroke','stroke-width','stroke-opacity','stroke-dasharray','stroke-linecap','stroke-linejoin','fill','fill-opacity','opacity','transform','text-anchor','font-family','font-size','font-weight','marker-end','marker-start','marker-mid','width','height','preserveaspectratio']);
 
 /* ----- وضع الأغلفة المستوردة (HTML): وسم SVG وخصائصه ----- */
 /* ملاحظة: الفحص يجري بأسماء صغيرة (toLowerCase) — المتصفح يصحّح حالة وسوم وخصائص SVG تلقائيًا عند الإخراج */
@@ -1069,6 +1071,19 @@ const drawWidth       = $('#drawWidth');
 const drawUndoBtn     = $('#drawUndo');
 const drawClearBtn    = $('#drawClear');
 const drawInsertBtn   = $('#drawInsert');
+const mathDrawDialog  = $('#mathDrawDialog');
+const mathDrawTabs    = $('#mathDrawTabs');
+const mathGallery     = $('#mathGallery');
+const mathPreview     = $('#mathPreview');
+const mathDrawInsert  = $('#mathDrawInsert');
+const mathValues      = $('#mathValues');
+const mathLabels      = $('#mathLabels');
+const mfExpr          = $('#mfExpr');
+const mfXmin          = $('#mfXmin');
+const mfXmax          = $('#mfXmax');
+const mfYmin          = $('#mfYmin');
+const mfYmax          = $('#mfYmax');
+const mfColor         = $('#mfColor');
 const symbolDialog    = $('#symbolDialog');
 const symbolGrid      = $('#symbolGrid');
 const noteDialog      = $('#noteDialog');
@@ -4062,6 +4077,7 @@ function handleInsert(kind) {
   if (kind === 'text-table') { textSelectionToTable(); return; }
   if (kind === 'image') { openImageDialog(); return; }
   if (kind === 'shape') { openShapeDialog(); return; }
+  if (kind === 'mathdraw') { openMathDrawDialog(); return; }
   if (kind === 'blank-page') { addBlankPage(); return; }
   if (kind === 'note') { openNoteDialog(); return; }
   if (kind === 'problem') { openProblemDialog(); return; }
@@ -8434,6 +8450,329 @@ shapeInsertBtn.addEventListener('click', () => {
   insertHtml('<div class="' + cls + '"' + customStyle + '>' + esc(text) + '</div><p><br></p>');
   shapeDialog.close();
   toast('أُدرج الشكل. انقر داخله لتعديل النص.');
+});
+
+/* ---------- الرسوم الرياضية: دوال، محاور، هندسة، منحنيات، مخططات ---------- */
+let mathKind = 'function';
+const MATH_GALLERY = {
+  axes: [['cartesian','شبكة إحداثيات'],['numberline','خط الأعداد'],['polar','شبكة قطبية']],
+  geo: [['angle','زاوية'],['triangle','مثلث'],['circleR','دائرة ونصف قطر'],['perpendicular','خطان عموديان'],['parallel','خطان متوازيان'],['vector','متجه']],
+  conic: [['parabola','قطع مكافئ'],['ellipse','قطع ناقص'],['hyperbola','قطع زائد'],['circle','دائرة']],
+  chart: [['bar','مخطط أعمدة'],['line','مخطط خطي'],['pie','مخطط دائري']]
+};
+const MATH_COLORS = ['#C66B3D','#606C38','#16283d','#7c5cff','#f5a524','#e84393','#5d707c','#b4623a'];
+
+/* حاسبة تعابير صغيرة: + - * / ^ ودوال sin/cos/tan/sqrt/abs/log/exp */
+function mathEval(expr, x) {
+  const src = String(expr || '').replace(/\s+/g, '').replace(/(\d)(x|[a-zA-Z])/g, '$1*$2');
+  let i = 0;
+  const peek = () => src[i] || '';
+  const primary = () => {
+    const c = peek();
+    if (c === '+') { i++; return primary(); }
+    if (c === '-') { i++; return -primary(); }
+    if (c === '(') { i++; const v = sum(); if (peek() === ')') i++; return v; }
+    let name = '';
+    while (i < src.length && /[a-zA-Z]/.test(src[i])) name += src[i++];
+    if (name === 'x') return x;
+    if (name === 'pi') return Math.PI;
+    if (name === 'e') return Math.E;
+    const fn = { sin:Math.sin, cos:Math.cos, tan:Math.tan, sqrt:Math.sqrt, abs:Math.abs, log:Math.log, ln:Math.log, exp:Math.exp }[name];
+    if (fn) {
+      let arg;
+      if (peek() === '(') { i++; arg = sum(); if (peek() === ')') i++; }
+      else arg = primary();
+      return fn(arg);
+    }
+    if (name) return 0;
+    let num = '';
+    while (i < src.length && /[0-9.]/.test(src[i])) num += src[i++];
+    return num ? parseFloat(num) : 0;
+  };
+  const power = () => { let v = primary(); while (peek() === '^') { i++; v = Math.pow(v, primary()); } return v; };
+  const product = () => {
+    let v = power();
+    while (peek() === '*' || peek() === '/') { const op = src[i++]; const r = power(); v = op === '*' ? v * r : v / r; }
+    return v;
+  };
+  const sum = () => {
+    let v = product();
+    while (peek() === '+' || peek() === '-') { const op = src[i++]; const r = product(); v = op === '+' ? v + r : v - r; }
+    return v;
+  };
+  return sum();
+}
+
+function svgFigure(content, caption) {
+  return '<figure class="doc-figure math-figure">' +
+    '<svg viewBox="0 0 760 420" width="760" height="420" xmlns="http://www.w3.org/2000/svg">' + content + '</svg>' +
+    (caption ? '<figcaption>' + esc(caption) + '</figcaption>' : '') + '</figure><p><br></p>';
+}
+
+function mathInput(el, dflt) {
+  const v = Number(el && el.value);
+  return Number.isFinite(v) ? v : dflt;
+}
+
+function mathAxisMap(xmin, xmax, ymin, ymax, grid) {
+  const W = 760, H = 420, L = 46, R = 18, T = 18, B = 38;
+  const sx = x => L + (x - xmin) / (xmax - xmin || 1) * (W - L - R);
+  const sy = y => H - B - (y - ymin) / (ymax - ymin || 1) * (H - T - B);
+  let out = '';
+  if (grid) {
+    for (let x = Math.ceil(xmin); x <= xmax; x++) {
+      const X = sx(x);
+      if (X < L || X > W - R) continue;
+      out += '<line x1="' + X.toFixed(1) + '" y1="' + T + '" x2="' + X.toFixed(1) + '" y2="' + (H - B) + '" stroke="#e7eef3" stroke-width="1"/>';
+    }
+    for (let y = Math.ceil(ymin); y <= ymax; y++) {
+      const Y = sy(y);
+      if (Y < T || Y > H - B) continue;
+      out += '<line x1="' + L + '" y1="' + Y.toFixed(1) + '" x2="' + (W - R) + '" y2="' + Y.toFixed(1) + '" stroke="#e7eef3" stroke-width="1"/>';
+    }
+  }
+  const y0 = Math.max(T, Math.min(H - B, sy(0)));
+  const x0 = Math.max(L, Math.min(W - R, sx(0)));
+  out += '<line x1="' + L + '" y1="' + y0.toFixed(1) + '" x2="' + (W - R) + '" y2="' + y0.toFixed(1) + '" stroke="#16283d" stroke-width="1.6"/>';
+  out += '<line x1="' + x0.toFixed(1) + '" y1="' + T + '" x2="' + x0.toFixed(1) + '" y2="' + (H - B) + '" stroke="#16283d" stroke-width="1.6"/>';
+  out += '<text x="' + (W - R - 6) + '" y="' + (y0 - 9).toFixed(1) + '" text-anchor="end" font-size="14">x</text>';
+  out += '<text x="' + (x0 + 10).toFixed(1) + '" y="' + (T + 14) + '" font-size="14">y</text>';
+  out += '<text x="' + (x0 - 9).toFixed(1) + '" y="' + (y0 + 15).toFixed(1) + '" font-size="11">0</text>';
+  for (let x = Math.ceil(xmin); x <= xmax; x++) {
+    if (!x) continue;
+    const X = sx(x);
+    if (X < L + 6 || X > W - R - 6) continue;
+    out += '<text x="' + X.toFixed(1) + '" y="' + (y0 + 18).toFixed(1) + '" text-anchor="middle" font-size="11">' + x + '</text>';
+  }
+  for (let y = Math.ceil(ymin); y <= ymax; y++) {
+    if (!y) continue;
+    const Y = sy(y);
+    if (Y < T + 6 || Y > H - B - 6) continue;
+    out += '<text x="' + (x0 - 9).toFixed(1) + '" y="' + (Y + 4).toFixed(1) + '" text-anchor="end" font-size="11">' + y + '</text>';
+  }
+  return { svg: out, sx, sy, W, H, T, B, L, R };
+}
+
+function mathPlot(expr, xmin, xmax, ymin, ymax, color, caption) {
+  const m = mathAxisMap(xmin, xmax, ymin, ymax, true);
+  let d = '';
+  const N = 400;
+  for (let k = 0; k <= N; k++) {
+    const x = xmin + (xmax - xmin) * k / N;
+    const y = mathEval(expr, x);
+    if (!Number.isFinite(y)) continue;
+    const X = m.sx(x).toFixed(1);
+    const Y = Math.max(m.T, Math.min(m.H - m.B, m.sy(y))).toFixed(1);
+    d += (d ? ' L ' : 'M ') + X + ' ' + Y;
+  }
+  return svgFigure(m.svg + '<path d="' + d + '" fill="none" stroke="' + esc(color) + '" stroke-width="2.6" stroke-linejoin="round"/>', caption);
+}
+
+function mathChart(values, labels, type) {
+  const nums = values.split(/[,،\s]+/).map(Number).filter(Number.isFinite);
+  const names = labels.split(/[,،]/).map(s => s.trim()).filter(Boolean);
+  const W = 760, H = 420, L = 54, R = 24, T = 30, B = 54;
+  const max = Math.max(1, ...nums);
+  let out = '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="#16283d" stroke-width="1.5"/>';
+  if (type === 'bar') {
+    const step = (W - L - R) / Math.max(1, nums.length);
+    nums.forEach((v, i) => {
+      const h = (v / max) * (H - T - B);
+      const x = L + i * step + step * .18;
+      out += '<rect x="' + x.toFixed(1) + '" y="' + (H - B - h).toFixed(1) + '" width="' + (step * .64).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + MATH_COLORS[i % MATH_COLORS.length] + '"/>';
+      out += '<text x="' + (x + step * .32).toFixed(1) + '" y="' + (H - B + 20) + '" text-anchor="middle" font-size="12">' + esc(names[i] || String(i + 1)) + '</text>';
+      out += '<text x="' + (x + step * .32).toFixed(1) + '" y="' + (H - B - h - 6).toFixed(1) + '" text-anchor="middle" font-size="11">' + v + '</text>';
+    });
+  } else if (type === 'line') {
+    const step = (W - L - R) / Math.max(1, nums.length - 1);
+    let d = '', dots = '';
+    nums.forEach((v, i) => {
+      const x = L + i * step, y = H - B - (v / max) * (H - T - B);
+      d += (d ? ' L ' : 'M ') + x.toFixed(1) + ' ' + y.toFixed(1);
+      dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4" fill="' + MATH_COLORS[0] + '"/>';
+      out += '<text x="' + x.toFixed(1) + '" y="' + (H - B + 20) + '" text-anchor="middle" font-size="12">' + esc(names[i] || String(i + 1)) + '</text>';
+    });
+    out += '<path d="' + d + '" fill="none" stroke="' + MATH_COLORS[0] + '" stroke-width="2.6"/>' + dots;
+  } else {
+    const cx = 300, cy = 210, r = 150;
+    const total = nums.reduce((a, b) => a + b, 0) || 1;
+    let angle = -Math.PI / 2;
+    nums.forEach((v, i) => {
+      const a1 = angle + (v / total) * Math.PI * 2;
+      const x0 = cx + r * Math.cos(angle), y0 = cy + r * Math.sin(angle);
+      const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+      const large = a1 - angle > Math.PI ? 1 : 0;
+      out += '<path d="M ' + cx + ' ' + cy + ' L ' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A ' + r + ' ' + r + ' 0 ' + large + ' 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Z" fill="' + MATH_COLORS[i % MATH_COLORS.length] + '"/>';
+      angle = a1;
+    });
+    nums.forEach((v, i) => {
+      out += '<rect x="500" y="' + (110 + i * 34) + '" width="16" height="16" fill="' + MATH_COLORS[i % MATH_COLORS.length] + '"/>';
+      out += '<text x="524" y="' + (124 + i * 34) + '" font-size="12">' + esc(names[i] || String(i + 1)) + ' (' + Math.round(v / total * 100) + '%)</text>';
+    });
+  }
+  return svgFigure(out, type === 'pie' ? 'مخطط دائري' : (type === 'line' ? 'مخطط خطي' : 'مخطط أعمدة'));
+}
+
+function mathBuild() {
+  const kind = mathKind;
+  if (kind === 'function') {
+    const expr = mfExpr ? mfExpr.value.trim() || 'x^2' : 'x^2';
+    const xmin = mathInput(mfXmin, -5), xmax = mathInput(mfXmax, 5);
+    const ymin = mathInput(mfYmin, -3), ymax = mathInput(mfYmax, 10);
+    return mathPlot(expr, xmin, xmax, ymin, ymax, mfColor ? mfColor.value : '#C66B3D', 'f(x) = ' + expr);
+  }
+  if (kind === 'cartesian') return svgFigure(mathAxisMap(-5, 5, -5, 5, true).svg, 'شبكة إحداثيات');
+  if (kind === 'numberline') {
+    let s = '<line x1="50" y1="210" x2="710" y2="210" stroke="#16283d" stroke-width="1.8"/><path d="M 710 210 l -12 -7 l 0 14 Z" fill="#16283d"/>';
+    for (let i = -5; i <= 5; i++) {
+      const x = 80 + (i + 5) * 59;
+      s += '<line x1="' + x + '" y1="202" x2="' + x + '" y2="218" stroke="#16283d" stroke-width="1.4"/>';
+      s += '<text x="' + x + '" y="240" text-anchor="middle" font-size="13">' + i + '</text>';
+    }
+    return svgFigure(s, 'خط الأعداد');
+  }
+  if (kind === 'polar') {
+    let s = '<line x1="60" y1="210" x2="700" y2="210" stroke="#16283d" stroke-width="1.4"/><line x1="380" y1="30" x2="380" y2="390" stroke="#16283d" stroke-width="1.4"/>';
+    for (let r = 60; r <= 180; r += 60) s += '<circle cx="380" cy="210" r="' + r + '" fill="none" stroke="#c9d6dc" stroke-width="1.2"/>';
+    for (let a = 0; a < 12; a++) {
+      const rad = a * Math.PI / 6;
+      s += '<line x1="380" y1="210" x2="' + (380 + 180 * Math.cos(rad)).toFixed(1) + '" y2="' + (210 + 180 * Math.sin(rad)).toFixed(1) + '" stroke="#e2e9ed" stroke-width="1"/>';
+    }
+    return svgFigure(s, 'شبكة قطبية');
+  }
+  if (kind === 'angle') {
+    const s = '<line x1="140" y1="330" x2="620" y2="330" stroke="#16283d" stroke-width="2"/>' +
+      '<line x1="140" y1="330" x2="430" y2="90" stroke="#16283d" stroke-width="2"/>' +
+      '<path d="M 250 330 A 110 110 0 0 1 232 257" fill="none" stroke="#C66B3D" stroke-width="2.4"/>' +
+      '<text x="256" y="302" font-size="18" fill="#C66B3D">θ</text>' +
+      '<text x="100" y="340" font-size="14">O</text>';
+    return svgFigure(s, 'زاوية');
+  }
+  if (kind === 'triangle') {
+    const s = '<polygon points="380,70 150,340 620,340" fill="#fff2ec" stroke="#16283d" stroke-width="2"/>' +
+      '<text x="374" y="58" font-size="16">A</text><text x="132" y="362" font-size="16">B</text><text x="626" y="362" font-size="16">C</text>' +
+      '<text x="380" y="220" text-anchor="middle" font-size="13">a</text>';
+    return svgFigure(s, 'مثلث');
+  }
+  if (kind === 'circleR') {
+    const s = '<circle cx="380" cy="210" r="150" fill="#eef4f8" stroke="#16283d" stroke-width="2"/>' +
+      '<circle cx="380" cy="210" r="4" fill="#16283d"/>' +
+      '<line x1="380" y1="210" x2="530" y2="210" stroke="#C66B3D" stroke-width="2"/>' +
+      '<text x="455" y="198" text-anchor="middle" font-size="16" fill="#C66B3D">r</text>' +
+      '<text x="366" y="232" font-size="14">O</text>';
+    return svgFigure(s, 'دائرة ونصف قطر');
+  }
+  if (kind === 'perpendicular') {
+    const s = '<line x1="150" y1="300" x2="640" y2="300" stroke="#16283d" stroke-width="2"/>' +
+      '<line x1="300" y1="300" x2="300" y2="80" stroke="#16283d" stroke-width="2"/>' +
+      '<path d="M 300 270 L 330 270 L 330 300" fill="none" stroke="#C66B3D" stroke-width="2"/>';
+    return svgFigure(s, 'خطان عموديان');
+  }
+  if (kind === 'parallel') {
+    const s = '<line x1="120" y1="150" x2="640" y2="150" stroke="#16283d" stroke-width="2"/>' +
+      '<line x1="120" y1="290" x2="640" y2="290" stroke="#16283d" stroke-width="2"/>' +
+      '<path d="M 300 140 l 14 10 l -14 10 M 440 140 l 14 10 l -14 10" fill="none" stroke="#C66B3D" stroke-width="2"/>' +
+      '<path d="M 300 280 l 14 10 l -14 10 M 440 280 l 14 10 l -14 10" fill="none" stroke="#C66B3D" stroke-width="2"/>';
+    return svgFigure(s, 'خطان متوازيان');
+  }
+  if (kind === 'vector') {
+    const s = '<line x1="140" y1="320" x2="600" y2="100" stroke="#C66B3D" stroke-width="3"/>' +
+      '<path d="M 600 100 l -24 5 l 12 20 Z" fill="#C66B3D"/>' +
+      '<circle cx="140" cy="320" r="4" fill="#16283d"/>' +
+      '<text x="380" y="188" font-size="18" fill="#C66B3D">v</text>';
+    return svgFigure(s, 'متجه');
+  }
+  if (kind === 'parabola') return mathPlot('x^2', -5, 5, -3, 12, '#C66B3D', 'قطع مكافئ: y = x²');
+  if (kind === 'ellipse') {
+    const s = '<ellipse cx="380" cy="210" rx="230" ry="120" fill="#fff2ec" stroke="#16283d" stroke-width="2"/>' +
+      '<line x1="150" y1="210" x2="610" y2="210" stroke="#c9d6dc" stroke-width="1"/><line x1="380" y1="90" x2="380" y2="330" stroke="#c9d6dc" stroke-width="1"/>' +
+      '<text x="380" y="80" text-anchor="middle" font-size="14">b</text><text x="625" y="215" font-size="14">a</text>';
+    return svgFigure(s, 'قطع ناقص');
+  }
+  if (kind === 'hyperbola') {
+    let d = '';
+    for (let k = 0; k <= 200; k++) {
+      const x = -5 + 10 * k / 200;
+      if (Math.abs(x) < 1) { d = ''; continue; }
+      const y = Math.sqrt(x * x - 1);
+      d += (d ? ' L ' : 'M ') + (380 + x * 55).toFixed(1) + ' ' + (210 - y * 45).toFixed(1);
+    }
+    let e = '';
+    for (let k = 0; k <= 200; k++) {
+      const x = -5 + 10 * k / 200;
+      if (Math.abs(x) < 1) { e = ''; continue; }
+      const y = -Math.sqrt(x * x - 1);
+      e += (e ? ' L ' : 'M ') + (380 + x * 55).toFixed(1) + ' ' + (210 - y * 45).toFixed(1);
+    }
+    const s = '<line x1="60" y1="210" x2="700" y2="210" stroke="#16283d" stroke-width="1.4"/><line x1="380" y1="20" x2="380" y2="400" stroke="#16283d" stroke-width="1.4"/>' +
+      '<path d="' + d + '" fill="none" stroke="#C66B3D" stroke-width="2.4"/><path d="' + e + '" fill="none" stroke="#C66B3D" stroke-width="2.4"/>';
+    return svgFigure(s, 'قطع زائد');
+  }
+  if (kind === 'circle') {
+    const s = '<circle cx="380" cy="210" r="150" fill="none" stroke="#16283d" stroke-width="2"/>' +
+      '<line x1="60" y1="210" x2="700" y2="210" stroke="#c9d6dc"/><line x1="380" y1="20" x2="380" y2="400" stroke="#c9d6dc"/>' +
+      '<text x="535" y="198" font-size="14">r</text>';
+    return svgFigure(s, 'دائرة');
+  }
+  if (kind === 'bar' || kind === 'line' || kind === 'pie') {
+    return mathChart(mathValues ? mathValues.value : '3,7,5,9,6', mathLabels ? mathLabels.value : 'أ,ب,ج,د,هـ', kind);
+  }
+  return svgFigure(mathAxisMap(-5, 5, -5, 5, true).svg, 'شبكة إحداثيات');
+}
+
+function renderMathGallery(cat) {
+  if (!mathGallery) return;
+  const items = MATH_GALLERY[cat] || [];
+  mathGallery.hidden = !items.length;
+  mathGallery.innerHTML = items.map(([key, label]) =>
+    '<button class="math-choice' + (mathKind === key ? ' active' : '') + '" type="button" data-mathkind="' + key + '">' + esc(label) + '</button>'
+  ).join('');
+}
+
+function renderMathPreview() {
+  if (mathPreview) mathPreview.innerHTML = mathBuild();
+}
+
+function setMathTab(cat) {
+  if (mathDrawTabs) mathDrawTabs.querySelectorAll('.math-tab').forEach(t => t.classList.toggle('active', t.dataset.mathtab === cat));
+  document.querySelectorAll('[data-mathpanel]').forEach(p => { p.hidden = p.dataset.mathpanel !== cat; });
+  if (cat !== 'function' && MATH_GALLERY[cat]) {
+    mathKind = MATH_GALLERY[cat][0][0];
+  } else if (cat === 'function') {
+    mathKind = 'function';
+  }
+  renderMathGallery(cat);
+  renderMathPreview();
+}
+
+function openMathDrawDialog() {
+  if (!mathDrawDialog) return;
+  if (mfExpr) mfExpr.value = 'x^2';
+  setMathTab('function');
+  mathDrawDialog.showModal();
+}
+
+if (mathDrawTabs) mathDrawTabs.addEventListener('click', event => {
+  const tab = event.target.closest('[data-mathtab]');
+  if (tab) setMathTab(tab.dataset.mathtab);
+});
+if (mathGallery) mathGallery.addEventListener('click', event => {
+  const btn = event.target.closest('[data-mathkind]');
+  if (!btn) return;
+  mathKind = btn.dataset.mathkind;
+  mathGallery.querySelectorAll('.math-choice').forEach(b => b.classList.toggle('active', b === btn));
+  renderMathPreview();
+});
+[['input', mfExpr], ['input', mfXmin], ['input', mfXmax], ['input', mfYmin], ['input', mfYmax],
+ ['input', mfColor], ['input', mathValues], ['input', mathLabels]].forEach(([ev, el]) => {
+  if (el) el.addEventListener(ev, () => { if (mathKind === 'function' || mathKind === 'bar' || mathKind === 'line' || mathKind === 'pie') renderMathPreview(); });
+});
+if (mathDrawInsert) mathDrawInsert.addEventListener('click', () => {
+  const html = mathPreview ? mathPreview.innerHTML.trim() : '';
+  if (!html) { toast('اختر رسمًا أولًا.', 'error'); return; }
+  insertHtml(html);
+  mathDrawDialog.close();
+  toast('أُدرج الرسم الرياضي.');
 });
 
 /* ---------- عمليات الأقسام ---------- */

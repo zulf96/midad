@@ -132,6 +132,32 @@ test('version badge is 1.2.8 not v3', () => {
   assert.equal(pkg.version, '1.2.8');
 });
 
+test('math drawing tools cover graphs, geometry and charts', () => {
+  const tpl = readFileSync(root + 'template.html', 'utf8');
+  for (const id of ['mathDrawDialog', 'mathDrawTabs', 'mathGallery', 'mathPreview', 'mathDrawInsert', 'mfExpr', 'mathValues']) {
+    assert.match(tpl, new RegExp('id="' + id + '"'), 'missing ' + id);
+  }
+  for (const tab of ['func', 'axes', 'geo', 'conic', 'chart']) {
+    assert.match(tpl, new RegExp('data-mathtab="' + tab + '"'), 'missing tab ' + tab);
+  }
+  assert.match(tpl, /data-insert="mathdraw"/);
+  assert.match(tpl, /id="i-chart"/);
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  assert.ok(app.includes('function mathEval'));
+  assert.ok(app.includes('function mathPlot'));
+  assert.ok(app.includes('function mathChart'));
+  assert.ok(app.includes("kind === 'mathdraw'"));
+  for (const kind of ['cartesian', 'numberline', 'polar', 'angle', 'triangle', 'parabola', 'ellipse', 'hyperbola', 'bar', 'line', 'pie']) {
+    assert.ok(app.includes("'" + kind + "'"), 'missing diagram ' + kind);
+  }
+  const css = readFileSync(root + 'styles/app.css', 'utf8');
+  assert.ok(css.includes('.math-figure{'));
+  assert.ok(css.includes('.math-preview{'));
+  /* SVG مسموح داخل المستند وإلا جُرّد عند التصدير */
+  assert.ok(app.includes("'svg','g','path','rect','circle'"));
+  assert.ok(app.includes("'viewbox','d','cx'"));
+});
+
 test('drawing tools include shapes, styles and freehand canvas', () => {
   const tpl = readFileSync(root + 'template.html', 'utf8');
   for (const tab of ['basic', 'flow', 'decor', 'draw']) {
