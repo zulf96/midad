@@ -186,7 +186,7 @@ const ALLOWED_CLASSES = new Set([
   'fn-ref','fn-item','fn-num','notes-block','doc-caption','cap-num','xref','xref-flash','comment-anchor','review-track-on','diff-del','diff-ins','spell-error','spell-word','spell-sug','spell-row','proof-on','heading-7','heading-8','heading-9','grammar-row'
 ]);
 const ALLOWED_ATTRS = new Set(['class','href','target','rel','dir','colspan','rowspan','span','title','src','alt','data-move','data-fn','data-kind','data-notes','data-cap-id','data-cap-n','data-ref','data-ref-id','data-comment-id',
-  'viewbox','d','cx','cy','r','rx','ry','x','y','x1','x2','y1','y2','points','stroke','stroke-width','stroke-opacity','stroke-dasharray','stroke-linecap','stroke-linejoin','fill','fill-opacity','opacity','transform','text-anchor','font-family','font-size','font-weight','marker-end','marker-start','marker-mid','width','height','preserveaspectratio']);
+  'viewbox','d','cx','cy','r','rx','ry','x','y','x1','x2','y1','y2','points','stroke','stroke-width','stroke-opacity','stroke-dasharray','stroke-linecap','stroke-linejoin','fill','fill-opacity','opacity','transform','text-anchor','font-family','font-size','font-weight','marker-end','marker-start','marker-mid','width','height','preserveaspectratio','data-math-kind','data-math-eq']);
 
 /* ----- وضع الأغلفة المستوردة (HTML): وسم SVG وخصائصه ----- */
 /* ملاحظة: الفحص يجري بأسماء صغيرة (toLowerCase) — المتصفح يصحّح حالة وسوم وخصائص SVG تلقائيًا عند الإخراج */
@@ -1076,6 +1076,8 @@ const mathDrawTabs    = $('#mathDrawTabs');
 const mathGallery     = $('#mathGallery');
 const mathPreview     = $('#mathPreview');
 const mathDrawInsert  = $('#mathDrawInsert');
+const mathUpdateBtn   = $('#mathUpdateBtn');
+const mathEqLabel     = $('#mathEqLabel');
 const mathValues      = $('#mathValues');
 const mathLabels      = $('#mathLabels');
 const mfExpr          = $('#mfExpr');
@@ -8569,7 +8571,7 @@ function mathPlot(expr, xmin, xmax, ymin, ymax, color, caption) {
 }
 
 function mathChart(values, labels, type) {
-  const nums = values.split(/[,،\s]+/).map(Number).filter(Number.isFinite);
+  const nums = (Array.isArray(values) ? values : String(values || '').split(/[,،\s]+/)).map(Number).filter(Number.isFinite);
   const names = labels.split(/[,،]/).map(s => s.trim()).filter(Boolean);
   const W = 760, H = 420, L = 54, R = 24, T = 30, B = 54;
   const max = Math.max(1, ...nums);
@@ -8613,10 +8615,33 @@ function mathChart(values, labels, type) {
   return svgFigure(out, type === 'pie' ? 'مخطط دائري' : (type === 'line' ? 'مخطط خطي' : 'مخطط أعمدة'));
 }
 
-function mathBuild() {
+/* رسم متناظر ±f(x) للمنحنيات المغلقة والمزدوجة */
+function mathDualPlot(expr, caption) {
+  let up = '', down = '';
+  for (let k = 0; k <= 300; k++) {
+    const x = -6 + 12 * k / 300;
+    const y = mathEval(expr, x);
+    if (!Number.isFinite(y)) continue;
+    const X = (380 + x * 50).toFixed(1);
+    up += (up ? ' L ' : 'M ') + X + ' ' + (210 - y * 36).toFixed(1);
+    down += (down ? ' L ' : 'M ') + X + ' ' + (210 + y * 36).toFixed(1);
+  }
+  const axes = '<line x1="60" y1="210" x2="700" y2="210" stroke="#16283d" stroke-width="1.4"/>' +
+    '<line x1="380" y1="20" x2="380" y2="400" stroke="#16283d" stroke-width="1.4"/>';
+  return svgFigure(axes + '<path d="' + up + '" fill="none" stroke="#C66B3D" stroke-width="2.4"/>' +
+    '<path d="' + down + '" fill="none" stroke="#C66B3D" stroke-width="2.4"/>', caption);
+}
+
+/* القيم إمّا قائمة مفصولة بفواصل أو ناتج تقييم المعادلة عند س = 1..5 */
+function mathChartValues(expr) {
+  if (/[,،]/.test(expr)) return expr.split(/[,،\s]+/).map(Number).filter(Number.isFinite);
+  return [1, 2, 3, 4, 5].map(x => mathEval(expr, x));
+}
+
+function mathBuild(eq) {
   const kind = mathKind;
+  const expr = String(eq === undefined || eq === null ? (mfExpr ? mfExpr.value : '') : eq).trim() || 'x^2';
   if (kind === 'function') {
-    const expr = mfExpr ? mfExpr.value.trim() || 'x^2' : 'x^2';
     const xmin = mathInput(mfXmin, -5), xmax = mathInput(mfXmax, 5);
     const ymin = mathInput(mfYmin, -3), ymax = mathInput(mfYmax, 10);
     return mathPlot(expr, xmin, xmax, ymin, ymax, mfColor ? mfColor.value : '#C66B3D', 'f(x) = ' + expr);
@@ -8641,26 +8666,35 @@ function mathBuild() {
     return svgFigure(s, 'شبكة قطبية');
   }
   if (kind === 'angle') {
+    const deg = Math.max(5, Math.min(175, mathEval(expr, 0) || 60));
+    const rad = deg * Math.PI / 180;
+    const ex = 140 + 480 * Math.cos(rad), ey = 330 - 480 * Math.sin(rad);
+    const ax = 140 + 110 * Math.cos(rad), ay = 330 - 110 * Math.sin(rad);
     const s = '<line x1="140" y1="330" x2="620" y2="330" stroke="#16283d" stroke-width="2"/>' +
-      '<line x1="140" y1="330" x2="430" y2="90" stroke="#16283d" stroke-width="2"/>' +
-      '<path d="M 250 330 A 110 110 0 0 1 232 257" fill="none" stroke="#C66B3D" stroke-width="2.4"/>' +
-      '<text x="256" y="302" font-size="18" fill="#C66B3D">θ</text>' +
+      '<line x1="140" y1="330" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="#16283d" stroke-width="2"/>' +
+      '<path d="M 250 330 A 110 110 0 0 0 ' + ax.toFixed(1) + ' ' + ay.toFixed(1) + '" fill="none" stroke="#C66B3D" stroke-width="2.4"/>' +
+      '<text x="250" y="302" font-size="18" fill="#C66B3D">' + deg.toFixed(0) + '°</text>' +
       '<text x="100" y="340" font-size="14">O</text>';
-    return svgFigure(s, 'زاوية');
+    return svgFigure(s, 'زاوية ' + deg.toFixed(0) + '°');
   }
   if (kind === 'triangle') {
-    const s = '<polygon points="380,70 150,340 620,340" fill="#fff2ec" stroke="#16283d" stroke-width="2"/>' +
-      '<text x="374" y="58" font-size="16">A</text><text x="132" y="362" font-size="16">B</text><text x="626" y="362" font-size="16">C</text>' +
-      '<text x="380" y="220" text-anchor="middle" font-size="13">a</text>';
-    return svgFigure(s, 'مثلث');
+    const side = Math.max(80, Math.min(420, mathEval(expr, 0) || 180));
+    const half = side / 2, h = side * .78, topY = 340 - h;
+    const s = '<polygon points="380,' + topY.toFixed(1) + ' ' + (380 - half).toFixed(1) + ',340 ' + (380 + half).toFixed(1) + ',340" fill="#fff2ec" stroke="#16283d" stroke-width="2"/>' +
+      '<text x="374" y="' + (topY - 12).toFixed(1) + '" font-size="16">A</text>' +
+      '<text x="' + (380 - half - 22).toFixed(1) + '" y="362" font-size="16">B</text>' +
+      '<text x="' + (380 + half + 8).toFixed(1) + '" y="362" font-size="16">C</text>' +
+      '<text x="380" y="' + (topY + h * .55).toFixed(1) + '" text-anchor="middle" font-size="13">a = ' + side.toFixed(0) + '</text>';
+    return svgFigure(s, 'مثلث: a = ' + side.toFixed(0));
   }
   if (kind === 'circleR') {
-    const s = '<circle cx="380" cy="210" r="150" fill="#eef4f8" stroke="#16283d" stroke-width="2"/>' +
+    const r = Math.max(50, Math.min(180, mathEval(expr, 0) || 150));
+    const s = '<circle cx="380" cy="210" r="' + r.toFixed(1) + '" fill="#eef4f8" stroke="#16283d" stroke-width="2"/>' +
       '<circle cx="380" cy="210" r="4" fill="#16283d"/>' +
-      '<line x1="380" y1="210" x2="530" y2="210" stroke="#C66B3D" stroke-width="2"/>' +
-      '<text x="455" y="198" text-anchor="middle" font-size="16" fill="#C66B3D">r</text>' +
+      '<line x1="380" y1="210" x2="' + (380 + r).toFixed(1) + '" y2="210" stroke="#C66B3D" stroke-width="2"/>' +
+      '<text x="' + (380 + r / 2).toFixed(1) + '" y="198" text-anchor="middle" font-size="16" fill="#C66B3D">r = ' + r.toFixed(0) + '</text>' +
       '<text x="366" y="232" font-size="14">O</text>';
-    return svgFigure(s, 'دائرة ونصف قطر');
+    return svgFigure(s, 'دائرة: r = ' + r.toFixed(0));
   }
   if (kind === 'perpendicular') {
     const s = '<line x1="150" y1="300" x2="640" y2="300" stroke="#16283d" stroke-width="2"/>' +
@@ -8682,40 +8716,12 @@ function mathBuild() {
       '<text x="380" y="188" font-size="18" fill="#C66B3D">v</text>';
     return svgFigure(s, 'متجه');
   }
-  if (kind === 'parabola') return mathPlot('x^2', -5, 5, -3, 12, '#C66B3D', 'قطع مكافئ: y = x²');
-  if (kind === 'ellipse') {
-    const s = '<ellipse cx="380" cy="210" rx="230" ry="120" fill="#fff2ec" stroke="#16283d" stroke-width="2"/>' +
-      '<line x1="150" y1="210" x2="610" y2="210" stroke="#c9d6dc" stroke-width="1"/><line x1="380" y1="90" x2="380" y2="330" stroke="#c9d6dc" stroke-width="1"/>' +
-      '<text x="380" y="80" text-anchor="middle" font-size="14">b</text><text x="625" y="215" font-size="14">a</text>';
-    return svgFigure(s, 'قطع ناقص');
-  }
-  if (kind === 'hyperbola') {
-    let d = '';
-    for (let k = 0; k <= 200; k++) {
-      const x = -5 + 10 * k / 200;
-      if (Math.abs(x) < 1) { d = ''; continue; }
-      const y = Math.sqrt(x * x - 1);
-      d += (d ? ' L ' : 'M ') + (380 + x * 55).toFixed(1) + ' ' + (210 - y * 45).toFixed(1);
-    }
-    let e = '';
-    for (let k = 0; k <= 200; k++) {
-      const x = -5 + 10 * k / 200;
-      if (Math.abs(x) < 1) { e = ''; continue; }
-      const y = -Math.sqrt(x * x - 1);
-      e += (e ? ' L ' : 'M ') + (380 + x * 55).toFixed(1) + ' ' + (210 - y * 45).toFixed(1);
-    }
-    const s = '<line x1="60" y1="210" x2="700" y2="210" stroke="#16283d" stroke-width="1.4"/><line x1="380" y1="20" x2="380" y2="400" stroke="#16283d" stroke-width="1.4"/>' +
-      '<path d="' + d + '" fill="none" stroke="#C66B3D" stroke-width="2.4"/><path d="' + e + '" fill="none" stroke="#C66B3D" stroke-width="2.4"/>';
-    return svgFigure(s, 'قطع زائد');
-  }
-  if (kind === 'circle') {
-    const s = '<circle cx="380" cy="210" r="150" fill="none" stroke="#16283d" stroke-width="2"/>' +
-      '<line x1="60" y1="210" x2="700" y2="210" stroke="#c9d6dc"/><line x1="380" y1="20" x2="380" y2="400" stroke="#c9d6dc"/>' +
-      '<text x="535" y="198" font-size="14">r</text>';
-    return svgFigure(s, 'دائرة');
-  }
+  if (kind === 'parabola') return mathPlot(expr, -5, 5, -3, 12, '#C66B3D', 'قطع مكافئ: y = ' + expr);
+  if (kind === 'ellipse') return mathDualPlot(expr, 'قطع ناقص: y = ±' + expr);
+  if (kind === 'hyperbola') return mathDualPlot(expr, 'قطع زائد: y = ±' + expr);
+  if (kind === 'circle') return mathDualPlot(expr, 'دائرة: y = ±' + expr);
   if (kind === 'bar' || kind === 'line' || kind === 'pie') {
-    return mathChart(mathValues ? mathValues.value : '3,7,5,9,6', mathLabels ? mathLabels.value : 'أ,ب,ج,د,هـ', kind);
+    return mathChart(mathChartValues(expr), mathLabels ? mathLabels.value : 'أ,ب,ج,د,هـ', kind);
   }
   return svgFigure(mathAxisMap(-5, 5, -5, 5, true).svg, 'شبكة إحداثيات');
 }
@@ -8729,26 +8735,55 @@ function renderMathGallery(cat) {
   ).join('');
 }
 
+const MATH_EQ_DEFAULTS = {
+  function:'x^2', cartesian:'0', numberline:'0', polar:'25-x^2',
+  angle:'60', triangle:'180', circleR:'150', perpendicular:'0', parallel:'0', vector:'x^2',
+  parabola:'x^2', ellipse:'sqrt(25-x^2)', hyperbola:'sqrt(x^2-1)', circle:'sqrt(25-x^2)',
+  bar:'x^2', line:'2*x+1', pie:'x^2'
+};
+const MATH_EQ_LABELS = {
+  function:'y = f(x)', cartesian:'قيمة اختيارية', numberline:'قيمة اختيارية', polar:'r² = f(x)',
+  angle:'قيمة الزاوية بالدرجات', triangle:'طول الضلع', circleR:'نصف القطر',
+  perpendicular:'قيمة اختيارية', parallel:'قيمة اختيارية', vector:'اتجاه المتجه f(x)',
+  parabola:'y = f(x)', ellipse:'y = ±f(x)', hyperbola:'y = ±f(x)', circle:'y = ±f(x)',
+  bar:'القيم أو f(x)', line:'القيم أو f(x)', pie:'القيم أو f(x)'
+};
+let mathTargetFigure = null;
+
 function renderMathPreview() {
-  if (mathPreview) mathPreview.innerHTML = mathBuild();
+  if (!mathPreview) return;
+  const expr = mfExpr ? mfExpr.value.trim() : 'x^2';
+  mathPreview.innerHTML = mathBuild(expr);
+  const fig = mathPreview.querySelector('.math-figure');
+  if (fig) { fig.dataset.mathKind = mathKind; fig.dataset.mathEq = expr; }
 }
 
-function setMathTab(cat) {
+function setMathTab(cat, keepKind) {
   if (mathDrawTabs) mathDrawTabs.querySelectorAll('.math-tab').forEach(t => t.classList.toggle('active', t.dataset.mathtab === cat));
   document.querySelectorAll('[data-mathpanel]').forEach(p => { p.hidden = p.dataset.mathpanel !== cat; });
-  if (cat !== 'function' && MATH_GALLERY[cat]) {
-    mathKind = MATH_GALLERY[cat][0][0];
-  } else if (cat === 'function') {
-    mathKind = 'function';
+  if (!keepKind) {
+    if (cat !== 'function' && MATH_GALLERY[cat]) mathKind = MATH_GALLERY[cat][0][0];
+    else if (cat === 'function') mathKind = 'function';
+    if (mfExpr) mfExpr.value = MATH_EQ_DEFAULTS[mathKind] || 'x^2';
   }
+  if (mathEqLabel) mathEqLabel.textContent = 'المعادلة: ' + (MATH_EQ_LABELS[mathKind] || 'f(x)');
   renderMathGallery(cat);
   renderMathPreview();
 }
 
-function openMathDrawDialog() {
+function openMathDrawDialog(figure) {
   if (!mathDrawDialog) return;
-  if (mfExpr) mfExpr.value = 'x^2';
-  setMathTab('function');
+  mathTargetFigure = figure || null;
+  if (mathUpdateBtn) mathUpdateBtn.hidden = !mathTargetFigure;
+  if (mathDrawInsert) mathDrawInsert.hidden = !!mathTargetFigure;
+  const kind = figure ? (figure.dataset.mathKind || 'function') : 'function';
+  if (mfExpr) mfExpr.value = figure ? (figure.dataset.mathEq || MATH_EQ_DEFAULTS[kind] || 'x^2') : 'x^2';
+  const tab = kind === 'function' ? 'function' :
+    (Object.keys(MATH_GALLERY).find(k => MATH_GALLERY[k].some(i => i[0] === kind)) || 'function');
+  mathKind = kind;
+  setMathTab(tab, true);
+  renderMathGallery(tab);
+  renderMathPreview();
   mathDrawDialog.showModal();
 }
 
@@ -8761,11 +8796,13 @@ if (mathGallery) mathGallery.addEventListener('click', event => {
   if (!btn) return;
   mathKind = btn.dataset.mathkind;
   mathGallery.querySelectorAll('.math-choice').forEach(b => b.classList.toggle('active', b === btn));
+  if (mathEqLabel) mathEqLabel.textContent = 'المعادلة: ' + (MATH_EQ_LABELS[mathKind] || 'f(x)');
+  if (mfExpr && !mfExpr.value.trim()) mfExpr.value = MATH_EQ_DEFAULTS[mathKind] || 'x^2';
   renderMathPreview();
 });
 [['input', mfExpr], ['input', mfXmin], ['input', mfXmax], ['input', mfYmin], ['input', mfYmax],
  ['input', mfColor], ['input', mathValues], ['input', mathLabels]].forEach(([ev, el]) => {
-  if (el) el.addEventListener(ev, () => { if (mathKind === 'function' || mathKind === 'bar' || mathKind === 'line' || mathKind === 'pie') renderMathPreview(); });
+  if (el) el.addEventListener(ev, renderMathPreview);
 });
 if (mathDrawInsert) mathDrawInsert.addEventListener('click', () => {
   const html = mathPreview ? mathPreview.innerHTML.trim() : '';
@@ -8773,6 +8810,25 @@ if (mathDrawInsert) mathDrawInsert.addEventListener('click', () => {
   insertHtml(html);
   mathDrawDialog.close();
   toast('أُدرج الرسم الرياضي.');
+});
+if (mathUpdateBtn) mathUpdateBtn.addEventListener('click', () => {
+  if (!mathTargetFigure || !mathPreview) return;
+  mathTargetFigure.innerHTML = mathPreview.innerHTML;
+  mathTargetFigure.dataset.mathKind = mathKind;
+  mathTargetFigure.dataset.mathEq = mfExpr ? mfExpr.value.trim() : '';
+  const body = mathTargetFigure.closest('.paper-body');
+  if (body) syncBodyFromDom(body);
+  scheduleSave();
+  mathDrawDialog.close();
+  toast('تُحدّث الرسم حسب المعادلة.');
+});
+
+/* النقر على رسم مُدرج يفتح محرّره */
+if (docCanvas) docCanvas.addEventListener('click', event => {
+  if (document.body.dataset.view !== 'editor') return;
+  const fig = event.target.closest('.math-figure');
+  if (!fig || event.target.closest('.move-handle,.ce-tools,.layer-overlay')) return;
+  openMathDrawDialog(fig);
 });
 
 /* ---------- عمليات الأقسام ---------- */

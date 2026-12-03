@@ -132,6 +132,27 @@ test('version badge is 1.2.8 not v3', () => {
   assert.equal(pkg.version, '1.2.8');
 });
 
+test('math figures are driven by an editable equation', () => {
+  const tpl = readFileSync(root + 'template.html', 'utf8');
+  assert.match(tpl, /id="mathEqLabel"/);
+  assert.match(tpl, /id="mathUpdateBtn"/);
+  assert.match(tpl, /math-eq-field/);
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  assert.ok(app.includes('function mathEval'));
+  assert.ok(app.includes('function mathDualPlot'));
+  assert.ok(app.includes('function mathChartValues'));
+  assert.ok(app.includes('const MATH_EQ_DEFAULTS'));
+  assert.ok(app.includes('const MATH_EQ_LABELS'));
+  assert.ok(app.includes('let mathTargetFigure'));
+  assert.ok(app.includes('mathTargetFigure.dataset.mathEq'));
+  assert.ok(app.includes("event.target.closest('.math-figure')"));
+  assert.ok(app.includes("'data-math-kind','data-math-eq'"));
+  /* المعادلة تتحكم بكل الأنواع لا بالدوال وحدها */
+  for (const key of ['angle', 'circleR', 'parabola', 'ellipse', 'hyperbola', 'bar', 'pie']) {
+    assert.ok(app.includes(key + ':'), 'equation default for ' + key);
+  }
+});
+
 test('math drawing tools cover graphs, geometry and charts', () => {
   const tpl = readFileSync(root + 'template.html', 'utf8');
   for (const id of ['mathDrawDialog', 'mathDrawTabs', 'mathGallery', 'mathPreview', 'mathDrawInsert', 'mfExpr', 'mathValues']) {
