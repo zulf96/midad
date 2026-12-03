@@ -132,6 +132,15 @@ test('version badge is 1.2.8 not v3', () => {
   assert.equal(pkg.version, '1.2.8');
 });
 
+test('highlight does not shift the text', () => {
+  const css = readFileSync(root + 'styles/app.css', 'utf8');
+  const hlRules = css.split('\n').filter(l => /\.paper-body \.hl-/.test(l));
+  assert.ok(hlRules.length >= 5, 'highlight palettes must exist');
+  /* أي padding أفقي يُزيح النص عند تطبيق التظليل */
+  assert.ok(hlRules.every(l => !/\bpadding\s*:/.test(l)), 'highlight rules must not add padding');
+  assert.ok(hlRules.every(l => /background\s*:/.test(l)), 'highlight rules must still color the background');
+});
+
 test('menus stay fast and keep the text selection', () => {
   const css = readFileSync(root + 'styles/simple.css', 'utf8');
   /* انتقالات أسرع من .16s — وبدون transform حتى لا يُغلق قوائم النظام في كروم */
