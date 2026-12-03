@@ -1863,6 +1863,19 @@ body[data-view="editor"] .math-figure:hover{ outline-color:rgba(198,107,61,.45);
 .eq-dialog .eq-latex-row{ display:flex; gap:6px; margin-top:6px; }
 .eq-dialog .eq-latex-row input{ flex:1; direction:ltr; text-align:left; font-family:var(--font-math); }
 .eq-dialog .eq-insert-row{ display:flex; justify-content:flex-end; margin-top:10px; }
+/* لوحة إكمال الرموز بنمط Mathcha */
+.ac-panel{ margin-top:8px; padding:6px; border:1px solid var(--ui-line); border-radius:7px; background:var(--ui); }
+.ac-panel input[type="search"]{ width:100%; height:26px; padding:3px 8px; border:1px solid var(--ui-line); border-radius:5px; background:#fff; color:var(--navy); font:12px var(--font-body); }
+.ac-tabs{ display:flex; flex-wrap:wrap; gap:4px; margin:6px 0; }
+.ac-tab{ padding:3px 9px; border:1px solid var(--ui-line); border-radius:5px; background:var(--ui); color:var(--ui-ink); font:700 10.5px var(--font-body); cursor:pointer; }
+.ac-tab.active{ border-color:var(--ui-accent); background:var(--ui-accent-soft,#f3e2d3); color:var(--ui-accent); }
+.ac-list{ max-height:178px; overflow:auto; border-top:1px solid var(--ui-line); }
+.ac-item{ display:grid; grid-template-columns:1fr auto 30px; gap:6px; align-items:center; min-height:28px; padding:3px 6px; cursor:pointer; border-bottom:1px solid rgba(0,0,0,.04); }
+.ac-item:hover,.ac-item.selected{ background:var(--ui-accent-soft,#f3e2d3); }
+.ac-empty{ padding:12px; text-align:center; font-size:11px; color:var(--muted); }
+.ac-name{ direction:ltr; text-align:left; font:12px var(--font-math); color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ac-shortcut{ direction:ltr; font:10px Arial,sans-serif; color:#8a8a8a; }
+.ac-icon{ min-width:26px; text-align:center; font:16px var(--font-math); color:var(--navy); }
 .inline-eq{
   direction:ltr; display:inline-block;
   font-family:var(--font-math); font-size:.94em; color:var(--navy);

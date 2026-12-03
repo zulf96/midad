@@ -132,6 +132,26 @@ test('version badge is 1.2.8 not v3', () => {
   assert.equal(pkg.version, '1.2.8');
 });
 
+test('Mathcha symbol autocomplete panel is available', () => {
+  const tpl = readFileSync(root + 'template.html', 'utf8');
+  for (const id of ['acPanel', 'acSearch', 'acTabs', 'acList', 'eqTexPreview']) {
+    assert.match(tpl, new RegExp('id="' + id + '"'), 'missing ' + id);
+  }
+  for (const tab of ['all', 'composite', 'categories', 'custom', 'drawing']) {
+    assert.match(tpl, new RegExp('data-actab="' + tab + '"'), 'missing ac tab ' + tab);
+  }
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  assert.ok(app.includes('const AC_SYMBOLS'));
+  assert.ok(app.includes('function renderAc'));
+  assert.ok(app.includes('function insertTextAtCaret'));
+  assert.ok(app.includes("acTabs.addEventListener('click'"));
+  assert.ok(app.includes('texToMath(mfExpr.value)'));
+  assert.ok(app.includes("AC_CUSTOM_KEY"));
+  const css = readFileSync(root + 'styles/app.css', 'utf8');
+  assert.ok(css.includes('.ac-panel{'));
+  assert.ok(css.includes('.ac-item{'));
+});
+
 test('math figures are driven by an editable equation', () => {
   const tpl = readFileSync(root + 'template.html', 'utf8');
   assert.match(tpl, /id="mathEqLabel"/);

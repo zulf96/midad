@@ -1034,9 +1034,13 @@ const eqPresets       = $('#eqPresets');
 const eqTabs          = $('#eqTabs');
 const eqPalette       = $('#eqPalette');
 const eqLive          = $('#eqLive');
+const eqTexPreview    = $('#eqTexPreview');
 const eqLatex         = $('#eqLatex');
 const eqLatexApply    = $('#eqLatexApply');
 const eqInsertBtn     = $('#eqInsertBtn');
+const acSearch        = $('#acSearch');
+const acTabs          = $('#acTabs');
+const acList          = $('#acList');
 const eqLeft          = $('#eqLeft');
 const eqOp            = $('#eqOp');
 const eqRight         = $('#eqRight');
@@ -5265,6 +5269,8 @@ function renderEqPresets() {
 function openEquationDialog() {
   renderEqPresets();
   renderEqPalette('basic');
+  renderAc();
+  if (eqTexPreview) eqTexPreview.innerHTML = texToMath(mfExpr ? mfExpr.value : '');
   equationDialog.showModal();
 }
 
@@ -8829,6 +8835,97 @@ if (docCanvas) docCanvas.addEventListener('click', event => {
   const fig = event.target.closest('.math-figure');
   if (!fig || event.target.closest('.move-handle,.ce-tools,.layer-overlay')) return;
   openMathDrawDialog(fig);
+});
+
+/* ---------- لوحة إكمال الرموز بنمط Mathcha (ac-main) ---------- */
+const AC_CUSTOM_KEY = 'midad.acSymbols.v1';
+const AC_SYMBOLS = [
+  { name:'\\power', icon:'xⁿ', shortcut:'( ^ )', tex:'^{□}', cat:'composite' },
+  { name:'\\index', icon:'xₙ', shortcut:'( _ )', tex:'_{□}', cat:'composite' },
+  { name:'\\sqrt', icon:'√', shortcut:'⇧', tex:'\\sqrt{□}', cat:'composite' },
+  { name:'\\frac', icon:'─', tex:'\\frac{□}{□}', cat:'composite' },
+  { name:'\\binom', icon:'()', tex:'\\binom{n}{k}', cat:'composite' },
+  { name:'\\lim', icon:'lim', tex:'\\lim_{x→0}', cat:'composite' },
+  { name:'\\sum', icon:'∑', tex:'\\sum_{i=1}^{n}', cat:'composite' },
+  { name:'\\prod', icon:'∏', tex:'\\prod_{i=1}^{n}', cat:'composite' },
+  { name:'\\int', icon:'∫', tex:'\\int_{a}^{b}', cat:'composite' },
+  { name:'\\hat', icon:'x̂', tex:'\\hat{x}', cat:'composite' },
+  { name:'\\bar', icon:'x̄', tex:'\\bar{x}', cat:'composite' },
+  { name:'\\vec', icon:'x⃗', tex:'\\vec{x}', cat:'composite' },
+  { name:'\\tilde', icon:'x̃', tex:'\\tilde{x}', cat:'composite' },
+  { name:'\\dot', icon:'ẋ', tex:'\\dot{x}', cat:'composite' },
+  { name:'\\inline-diagram', icon:'◫', tex:'', cat:'composite', draw:'function' }
+];
+[['alpha','α'],['beta','β'],['gamma','γ'],['delta','δ'],['epsilon','ε'],['zeta','ζ'],['eta','η'],['theta','θ'],['iota','ι'],['kappa','κ'],['lambda','λ'],['mu','μ'],['nu','ν'],['xi','ξ'],['pi','π'],['rho','ρ'],['sigma','σ'],['tau','τ'],['upsilon','υ'],['phi','φ'],['chi','χ'],['psi','ψ'],['omega','ω'],['Gamma','Γ'],['Delta','Δ'],['Theta','Θ'],['Lambda','Λ'],['Xi','Ξ'],['Pi','Π'],['Sigma','Σ'],['Phi','Φ'],['Psi','Ψ'],['Omega','Ω']]
+  .forEach(([n, i]) => AC_SYMBOLS.push({ name:'\\' + n, icon:i, tex:'\\' + n, cat:'categories' }));
+[['times','×'],['div','÷'],['pm','±'],['mp','∓'],['cdot','·'],['infty','∞'],['partial','∂'],['nabla','∇'],['sum','∑'],['prod','∏'],['int','∫'],['sqrt','√'],['le','≤'],['ge','≥'],['neq','≠'],['approx','≈'],['propto','∝'],['in','∈'],['subset','⊂'],['cup','∪'],['cap','∩'],['emptyset','∅'],['forall','∀'],['exists','∃'],['to','→'],['leftarrow','←'],['leftrightarrow','↔'],['Rightarrow','⇒'],['mapsto','↦'],['angle','∠'],['perp','⊥'],['parallel','∥']]
+  .forEach(([n, i]) => AC_SYMBOLS.push({ name:'\\' + n, icon:i, tex:'\\' + n, cat:'categories' }));
+[['!','!'],['#','#'],['$','$'],['%','%'],['&','&'],['(', '('],[')', ')'],['*','*'],['+','+'],[',',','],['.','.'],['/','/']]
+  .forEach(([n, i]) => AC_SYMBOLS.push({ name:n, icon:i, tex:n, cat:'categories' }));
+
+function loadAcCustom() {
+  try { const v = JSON.parse(localStorage.getItem(AC_CUSTOM_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+  catch (err) { return []; }
+}
+function saveAcCustom(list) { try { localStorage.setItem(AC_CUSTOM_KEY, JSON.stringify(list)); } catch (err) { /* ignore */ } }
+function insertTextAtCaret(input, text) {
+  if (!input) return;
+  const start = typeof input.selectionStart === 'number' ? input.selectionStart : input.value.length;
+  const end = typeof input.selectionEnd === 'number' ? input.selectionEnd : start;
+  input.value = input.value.slice(0, start) + text + input.value.slice(end);
+  input.focus();
+  input.setSelectionRange(start + text.length, start + text.length);
+}
+let acItems = [];
+function renderAc() {
+  if (!acList) return;
+  const active = acTabs && acTabs.querySelector('.ac-tab.active');
+  const tab = active ? active.dataset.actab : 'all';
+  const q = (acSearch && acSearch.value || '').trim().toLowerCase();
+  acItems = tab === 'custom' ? loadAcCustom() : (tab === 'all' ? AC_SYMBOLS.slice() : AC_SYMBOLS.filter(s => s.cat === tab));
+  if (q) acItems = acItems.filter(s => (s.name + ' ' + (s.icon || '') + ' ' + (s.shortcut || '')).toLowerCase().includes(q));
+  if (!acItems.length) {
+    acList.innerHTML = '<div class="ac-empty">لا توجد رموز مطابقة' + (tab === 'custom' ? ' — أضف رمزًا أدناه' : '') + '</div>' +
+      (tab === 'custom' ? '<div style="padding:6px;display:flex;gap:4px"><input id="acNewName" aria-label="اسم الرمز" placeholder="\\اسم" dir="ltr" style="flex:1;min-width:0"><input id="acNewIcon" aria-label="رمز العرض" placeholder="الرمز" style="width:54px"><button class="btn btn-soft btn-sm" type="button" id="acAdd">إضافة</button></div>' : '');
+    return;
+  }
+  acList.innerHTML = acItems.map((s, idx) =>
+    '<div class="ac-item" role="option" data-acidx="' + idx + '" title="' + esc(s.name) + '">' +
+      '<span class="ac-name">' + esc(s.name) + '</span>' +
+      '<span class="ac-shortcut">' + esc(s.shortcut || '') + '</span><span class="ac-icon">' + s.icon + '</span></div>'
+  ).join('');
+}
+if (mfExpr) mfExpr.addEventListener('input', () => {
+  if (eqTexPreview) eqTexPreview.innerHTML = texToMath(mfExpr.value);
+});
+if (acSearch) acSearch.addEventListener('input', renderAc);
+if (acTabs) acTabs.addEventListener('click', event => {
+  const tab = event.target.closest('[data-actab]');
+  if (!tab) return;
+  acTabs.querySelectorAll('.ac-tab').forEach(t => t.classList.toggle('active', t === tab));
+  renderAc();
+});
+if (acList) acList.addEventListener('click', event => {
+  if (event.target.closest('#acAdd')) {
+    const nameEl = acList.querySelector('#acNewName'), iconEl = acList.querySelector('#acNewIcon');
+    const name = (nameEl && nameEl.value || '').trim();
+    if (!name) { toast('اكتب اسم الرمز أولًا.', 'error'); return; }
+    const list = loadAcCustom();
+    list.push({ name: name.startsWith('\\') ? name : '\\' + name, icon: (iconEl && iconEl.value || name).trim(), tex: name.startsWith('\\') ? name : '\\' + name, cat:'custom' });
+    saveAcCustom(list);
+    renderAc();
+    return;
+  }
+  const item = event.target.closest('[data-acidx]');
+  if (!item) return;
+  const sym = acItems[Number(item.dataset.acidx)];
+  if (!sym) return;
+  if (sym.draw) { if (!mathDrawDialog.open) openMathDrawDialog(); setMathTab(sym.draw); return; }
+  if (mfExpr) {
+    insertTextAtCaret(mfExpr, sym.tex);
+    mfExpr.dispatchEvent(new Event('input', { bubbles:true }));
+  }
+  acList.querySelectorAll('.ac-item').forEach(el => el.classList.toggle('selected', el === item));
 });
 
 /* ---------- عمليات الأقسام ---------- */

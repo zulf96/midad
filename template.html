@@ -1298,7 +1298,21 @@
     </div>
     <div class="eq-palette" id="eqPalette" role="group" aria-label="رموز رياضية"></div>
 
+    <div class="ac-panel" id="acPanel">
+      <input type="search" id="acSearch" placeholder="ابحث عن رمز… (مثال: sqrt, alpha, sum)" aria-label="بحث في الرموز" autocapitalize="off" autocomplete="off" />
+      <div class="ac-tabs" id="acTabs" role="tablist" aria-label="فئات الرموز">
+        <button class="ac-tab active" type="button" data-actab="all">الكل</button>
+        <button class="ac-tab" type="button" data-actab="composite">مركّب</button>
+        <button class="ac-tab" type="button" data-actab="categories">فئات</button>
+        <button class="ac-tab" type="button" data-actab="custom">مخصص</button>
+        <button class="ac-tab" type="button" data-actab="drawing">رسم</button>
+      </div>
+      <div class="ac-list" id="acList" role="listbox" aria-label="الرموز"></div>
+    </div>
+
     <div class="eq-workspace">
+      <label>المعاينة</label>
+      <div class="eq-live" id="eqTexPreview" dir="ltr" title="معاينة الصيغة"></div>
       <label>المعادلة — انقر رمزًا لإدراجه أو اكتب مباشرة</label>
       <div class="eq-live" id="eqLive" contenteditable="true" dir="ltr" role="textbox" aria-label="المعادلة"></div>
       <div class="eq-latex-row">
