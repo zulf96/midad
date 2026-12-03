@@ -3629,8 +3629,8 @@ body[data-view="editor"] #libraryHeader{ display:none !important; }
   position:fixed !important; top:var(--top1) !important; bottom:auto !important; left:0 !important; right:auto !important;
   width:min(340px,92vw) !important; max-height:calc(100vh - var(--top1) - 40px) !important;
   z-index:610 !important; background:var(--ui) !important; border:1px solid var(--ui-line) !important;
-  border-radius:0 0 10px 0; overflow:auto; transform:translateY(-10px); opacity:0; visibility:hidden; pointer-events:none;
-  transition:transform .1s ease,opacity .1s ease,visibility .1s; box-shadow:0 14px 34px rgba(0,0,0,.16);
+  border-radius:0 0 10px 0; overflow:auto; opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .1s ease,visibility .1s; box-shadow:0 14px 34px rgba(0,0,0,.16);
 }
 body.nav-open .editor-sidebar{ transform:none; opacity:1; visibility:visible; pointer-events:auto; }
 .settings-toggle{ white-space:nowrap; }
@@ -3640,8 +3640,8 @@ body.nav-open .editor-sidebar{ transform:none; opacity:1; visibility:visible; po
   margin:0 !important; padding:10px !important; overflow-y:auto !important; overflow-x:hidden !important;
   display:block !important; z-index:600 !important; background:var(--ui) !important;
   border:1px solid var(--ui-line) !important; border-radius:0 0 10px 0;
-  transform:translateY(-10px); opacity:0; visibility:hidden; pointer-events:none;
-  transition:transform .1s ease,opacity .1s ease,visibility .1s;
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .1s ease,visibility .1s;
   box-shadow:0 14px 34px rgba(0,0,0,.16);
 }
 body.tools-open .editor-toolbar{ transform:none; opacity:1; visibility:visible; pointer-events:auto; }
@@ -9963,6 +9963,7 @@ function handleTool(kind) {
     trigger.setAttribute('aria-expanded', String(open));
   });
   document.addEventListener('click', event => {
+    if (!event.target || typeof event.target.closest !== 'function') return;
     if (event.target.closest('#editorToolbar')) return;
     $$('.tool-group.open', bar).forEach(g => {
       if (g.classList.contains('pinned')) return;
@@ -10601,6 +10602,7 @@ fontFamilySelect.addEventListener('change', () => {
 
 document.addEventListener('click', event => {
   if (formatPopover.hidden) return;
+  if (!event.target || typeof event.target.closest !== 'function') return;
   if (event.target.closest('#formatPopover')) return;
   if (event.target.closest('[data-popover]')) return;
   closeFormatPopover();
@@ -12516,6 +12518,7 @@ if (tableBarEl) {
 
 document.addEventListener('click', event => {
   if (!tableBarEl || tableBarEl.hidden) return;
+  if (!event.target || typeof event.target.closest !== 'function') return;
   if (event.target.closest('#tableBar')) return;
   $$('.tbl-menu-wrap.menu-open', tableBarEl).forEach(w => w.classList.remove('menu-open'));
 });
@@ -14740,6 +14743,7 @@ confirmDialog.addEventListener('close', () => {
 
 /* ---------- إغلاق النوافذ ---------- */
 document.addEventListener('click', event => {
+  if (!event.target || typeof event.target.closest !== 'function') return;
   const closeBtn = event.target.closest('[data-close]');
   if (closeBtn) {
     const dialog = closeBtn.closest('dialog');
@@ -15578,7 +15582,9 @@ exportBtn.addEventListener('click', event => {
 });
 
 document.addEventListener('click', event => {
-  if (!exportMenu.hidden && !event.target.closest('.export-wrap')) closeExportMenu();
+  if (exportMenu.hidden) return;
+  if (!event.target || typeof event.target.closest !== 'function') return;
+  if (!event.target.closest('.export-wrap')) closeExportMenu();
 });
 
 exportHtmlBtn.addEventListener('click', () => { closeExportMenu(); exportHtml(); });
@@ -17111,6 +17117,7 @@ function grammarIssues(text) {
     sync();
   });
   document.addEventListener('click', (event) => {
+    if (!event.target || typeof event.target.closest !== 'function') return;
     if (!sidebar.contains(event.target) && !btn.contains(event.target) && document.body.classList.contains('nav-open')) {
       document.body.classList.remove('nav-open');
       sync();

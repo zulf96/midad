@@ -134,9 +134,10 @@ test('version badge is 1.2.8 not v3', () => {
 
 test('menus stay fast and keep the text selection', () => {
   const css = readFileSync(root + 'styles/simple.css', 'utf8');
-  /* انتقالات أسرع من .16s */
-  assert.ok(css.includes('transition:transform .1s ease,opacity .1s ease,visibility .1s'));
+  /* انتقالات أسرع من .16s — وبدون transform حتى لا يُغلق قوائم النظام في كروم */
+  assert.ok(css.includes('transition:opacity .1s ease,visibility .1s'));
   assert.ok(!css.includes('.16s ease'));
+  assert.ok(!/\.editor-toolbar\{[^}]*transform:(?!none)/.test(css), 'toolbar must not animate transform (dismisses native popups)');
   const app = readFileSync(root + 'src/app.js', 'utf8');
   /* النقر على أي واجهة لا يُسقط التحديد — ما عدا الكتابة والمدخلات وشريط التمرير */
   assert.ok(app.includes("target.closest('.paper, .paper-body, [contenteditable=\"true\"]')"));
@@ -145,6 +146,11 @@ test('menus stay fast and keep the text selection', () => {
   const handler = (app.match(/document\.addEventListener\('mousedown', event => \{[\s\S]*?\}, true\);/) || [''])[0];
   assert.ok(handler.includes("closest('.paper"), 'global handler must skip the writing page');
   assert.ok(handler.includes('event.preventDefault()'), 'global handler must prevent default');
+  /* معالجات عامة محمية من أهداف غير العناصر (تُسبّب خطأ وتُغلق القوائم) */
+  const guards = (app.match(/typeof event\.target\.closest !== 'function'/g) || []).length;
+  assert.ok(guards >= 4, 'document click handlers must guard the target, found ' + guards);
+  const settings = readFileSync(root + 'src/ui/settings.js', 'utf8');
+  assert.ok(settings.includes("typeof event.target.closest !== 'function'"));
   /* النافذة لا تُغلق بعد اختيار اللون من الصندوق */
   assert.ok(!app.includes("bindColorPicker($('#popColorInput'), () => (popoverMode === 'highlight' ? 'highlight' : 'text'), () => closeFormatPopover())"));
 });

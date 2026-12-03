@@ -3769,6 +3769,7 @@ function handleTool(kind) {
     trigger.setAttribute('aria-expanded', String(open));
   });
   document.addEventListener('click', event => {
+    if (!event.target || typeof event.target.closest !== 'function') return;
     if (event.target.closest('#editorToolbar')) return;
     $$('.tool-group.open', bar).forEach(g => {
       if (g.classList.contains('pinned')) return;
@@ -4407,6 +4408,7 @@ fontFamilySelect.addEventListener('change', () => {
 
 document.addEventListener('click', event => {
   if (formatPopover.hidden) return;
+  if (!event.target || typeof event.target.closest !== 'function') return;
   if (event.target.closest('#formatPopover')) return;
   if (event.target.closest('[data-popover]')) return;
   closeFormatPopover();
@@ -6322,6 +6324,7 @@ if (tableBarEl) {
 
 document.addEventListener('click', event => {
   if (!tableBarEl || tableBarEl.hidden) return;
+  if (!event.target || typeof event.target.closest !== 'function') return;
   if (event.target.closest('#tableBar')) return;
   $$('.tbl-menu-wrap.menu-open', tableBarEl).forEach(w => w.classList.remove('menu-open'));
 });
@@ -8546,6 +8549,7 @@ confirmDialog.addEventListener('close', () => {
 
 /* ---------- إغلاق النوافذ ---------- */
 document.addEventListener('click', event => {
+  if (!event.target || typeof event.target.closest !== 'function') return;
   const closeBtn = event.target.closest('[data-close]');
   if (closeBtn) {
     const dialog = closeBtn.closest('dialog');
@@ -9384,7 +9388,9 @@ exportBtn.addEventListener('click', event => {
 });
 
 document.addEventListener('click', event => {
-  if (!exportMenu.hidden && !event.target.closest('.export-wrap')) closeExportMenu();
+  if (exportMenu.hidden) return;
+  if (!event.target || typeof event.target.closest !== 'function') return;
+  if (!event.target.closest('.export-wrap')) closeExportMenu();
 });
 
 exportHtmlBtn.addEventListener('click', () => { closeExportMenu(); exportHtml(); });

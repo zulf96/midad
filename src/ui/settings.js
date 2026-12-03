@@ -25,6 +25,7 @@
     sync();
   });
   document.addEventListener('click', (event) => {
+    if (!event.target || typeof event.target.closest !== 'function') return;
     if (!sidebar.contains(event.target) && !btn.contains(event.target) && document.body.classList.contains('nav-open')) {
       document.body.classList.remove('nav-open');
       sync();
