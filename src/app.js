@@ -152,6 +152,8 @@ const DROP_TAGS = new Set([
 ]);
 const ALLOWED_CLASSES = new Set([
   'eq','expr','op','frac','top','bottom','sqrt','radical','radicand','lims','inline-eq',
+  'binom','mwrap','mbody','mrow','mcell','cases','accent','bigop','lim','sym','stackrel',
+  'paren','bracket','bar','hat','tilde','vec','dot','ddot','under',
   'callout','callout-info','callout-warn','callout-tip','callout-danger','qa-item','qa-exam',
   'note','note-tip','note-warn','note-danger','note-idea','problem-box','given','required','law','steps','solution',
   'note-head','note-info','nk-ico','pb-head','pb-tag','pb-body','pb-row',
@@ -1024,6 +1026,12 @@ const newAccent       = $('#newAccent');
 const templatePicker  = $('#templatePicker');
 const equationDialog  = $('#equationDialog');
 const eqPresets       = $('#eqPresets');
+const eqTabs          = $('#eqTabs');
+const eqPalette       = $('#eqPalette');
+const eqLive          = $('#eqLive');
+const eqLatex         = $('#eqLatex');
+const eqLatexApply    = $('#eqLatexApply');
+const eqInsertBtn     = $('#eqInsertBtn');
 const eqLeft          = $('#eqLeft');
 const eqOp            = $('#eqOp');
 const eqRight         = $('#eqRight');
@@ -5174,7 +5182,43 @@ const EQ_PRESETS = [
   },
   { label: 'التكامل', inner: '∫ <i>f</i>(<i>x</i>) d<i>x</i> = <i>F</i>(<i>x</i>) + <i>C</i>' },
   { label: 'تكافؤ الكتلة والطاقة', inner: '<i>E</i> = <i>m</i><i>c</i><sup>2</sup>' },
-  { label: 'متطابقة مثلثية', inner: 'sin<sup>2</sup>θ + cos<sup>2</sup>θ = 1' }
+  { label: 'متطابقة مثلثية', inner: 'sin<sup>2</sup>θ + cos<sup>2</sup>θ = 1' },
+  {
+    label: 'مجموع متناهي',
+    inner: '<span class="bigop"><span class="lim"><i>n</i></span><span class="sym">∑</span><span class="lim"><i>i</i>=1</span></span><i>i</i> = <span class="frac"><span class="top"><i>n</i>(<i>n</i>+1)</span><span class="bottom">2</span></span>'
+  },
+  {
+    label: 'حاصل ضرب',
+    inner: '<span class="bigop"><span class="lim"><i>n</i></span><span class="sym">∏</span><span class="lim"><i>i</i>=1</span></span><i>a</i><sub><i>i</i></sub>'
+  },
+  {
+    label: 'تكامل محدد',
+    inner: '<span class="bigop"><span class="lim"><i>b</i></span><span class="sym">∫</span><span class="lim"><i>a</i></span></span><i>f</i>(<i>x</i>) d<i>x</i> = <i>F</i>(<i>b</i>) − <i>F</i>(<i>a</i>)'
+  },
+  {
+    label: 'مصفوفة ٢×٢',
+    inner: '<span class="mwrap paren"><span class="mbody"><span class="mrow"><i>a</i><i>b</i></span><span class="mrow"><i>c</i><i>d</i></span></span></span>'
+  },
+  {
+    label: 'محدد ٣×٣',
+    inner: '<span class="mwrap bar"><span class="mbody"><span class="mrow"><i>a</i><i>b</i><i>c</i></span><span class="mrow"><i>d</i><i>e</i><i>f</i></span><span class="mrow"><i>g</i><i>h</i><i>i</i></span></span></span>'
+  },
+  {
+    label: 'دالة متعددة الحالات',
+    inner: '<i>f</i>(<i>x</i>) = <span class="cases"><span class="mbody"><span><i>x</i><sup>2</sup>&nbsp; إذا <i>x</i> ≥ 0</span><span>−<i>x</i>&nbsp; إذا <i>x</i> &lt; 0</span></span></span>'
+  },
+  {
+    label: 'نظام معادلات',
+    inner: '<span class="mwrap bracket"><span class="mbody"><span class="mrow">2<i>x</i> + 3<i>y</i> = 7</span><span class="mrow"><i>x</i> − <i>y</i> = 1</span></span></span>'
+  },
+  {
+    label: 'معامل ذو حدين',
+    inner: '<span class="binom"><span><i>n</i></span><span><i>k</i></span></span> = <span class="frac"><span class="top"><i>n</i>!</span><span class="bottom"><i>k</i>!(<i>n</i>−<i>k</i>)!</span></span>'
+  },
+  { label: 'جذر نوني', inner: '<span class="sqrt"><span class="radical"><sup><i>n</i></sup>√ </span><span class="radicand"><i>x</i></span></span>' },
+  { label: 'متجه', inner: '<span class="accent vec"><i>v</i></span> = (<i>v</i><sub>1</sub>, <i>v</i><sub>2</sub>, <i>v</i><sub>3</sub>)' },
+  { label: 'مبرهنة فيرما', inner: '<i>a</i><sup><i>n</i></sup> + <i>b</i><sup><i>n</i></sup> = <i>c</i><sup><i>n</i></sup> &nbsp;⇒&nbsp; <i>n</i> &gt; 2' },
+  { label: 'نهاية دالة', inner: '<span class="lims"><span>lim</span><span><i>x</i>→∞</span></span> <span class="frac"><span class="top"><i>f</i>(<i>x</i>)</span><span class="bottom"><i>x</i></span></span> = <i>L</i>' }
 ];
 
 function renderEqPresets() {
@@ -5188,6 +5232,7 @@ function renderEqPresets() {
 
 function openEquationDialog() {
   renderEqPresets();
+  renderEqPalette('basic');
   equationDialog.showModal();
 }
 
@@ -5197,11 +5242,204 @@ function insertEquation(inner) {
   toast('أُدرجت المعادلة.');
 }
 
+/* ===== لوحة رموز المعادلات: كسور/جذور/زخارف/هياكل/يونانية/عمليات/علاقات/أسهم ===== */
+const EQ_PALETTE = {
+  basic: [
+    ['<span class="frac"><span class="top">□</span><span class="bottom">□</span></span>', 'كسر'],
+    ['<span class="binom"><span>n</span><span>k</span></span>', ' ذو حدين'],
+    ['<span class="sqrt"><span class="radical">√</span><span class="radicand">□</span></span>', 'جذر'],
+    ['<sup>□</sup>', 'أس'], ['<sub>□</sub>', 'دليل'],
+    ['(', '('], [')', ')'], ['[', '['], [']', ']'], ['{', '{'], ['}', '}'],
+    ['<span class="mwrap paren"><span class="mbody"><span class="mrow"><i>a</i><i>b</i></span><span class="mrow"><i>c</i><i>d</i></span></span></span>', 'مصفوفة ٢×٢'],
+    ['<span class="lims"><span>lim</span><span><i>x</i>→0</span></span>', 'نهاية']
+  ],
+  greek: ['α','β','γ','δ','ε','ζ','η','θ','ι','κ','λ','μ','ν','ξ','π','ρ','σ','τ','υ','φ','χ','ψ','ω','Γ','Δ','Θ','Λ','Ξ','Π','Σ','Φ','Ψ','Ω'],
+  ops: ['+','−','×','÷','±','∓','·','∫','∬','∑','∏','√','∞','∂','∇','lim','log','ln','sin','cos','tan','max','min','det','√‾'],
+  rel: ['=','≠','≈','≅','≡','<','>','≤','≥','≪','≫','∝','∈','∉','⊂','⊆','⊇','∪','∩','∅','∀','∃','∴','∵','⊥','∥'],
+  arrows: ['→','←','↔','⇒','⇐','⇔','↦','↑','↓','↗','↘','⟶','⟹','⟺','⇢'],
+  struct: [
+    ['<span class="bigop"><span class="lim">n</span><span class="sym">∑</span><span class="lim">i=1</span></span>', 'مجموع بحدود'],
+    ['<span class="bigop"><span class="lim">b</span><span class="sym">∫</span><span class="lim">a</span></span>', 'تكامل محدد'],
+    ['<span class="bigop"><span class="lim">n</span><span class="sym">∏</span><span class="lim">i=1</span></span>', 'حاصل ضرب'],
+    ['<span class="cases"><span class="mbody"><span>□ إذا □</span><span>□ إذا □</span></span></span>', 'متعدد الحالات'],
+    ['<span class="mwrap bracket"><span class="mbody"><span class="mrow">□ + □ = □</span><span class="mrow">□ − □ = □</span></span></span>', 'نظام معادلات'],
+    ['<span class="mwrap bar"><span class="mbody"><span class="mrow"><i>a</i><i>b</i></span><span class="mrow"><i>c</i><i>d</i></span></span></span>', 'محدد ٢×٢'],
+    ['<span class="accent bar">□</span>', 'شطة'], ['<span class="accent hat">□</span>', 'قبعة'],
+    ['<span class="accent tilde">□</span>', 'تilde'], ['<span class="accent vec">□</span>', 'متجه'],
+    ['<span class="accent dot">□</span>', 'نقطة'], ['<span class="accent ddot">□</span>', 'نقطتان'],
+    ['<span class="frac"><span class="top">d</span><span class="bottom">d<i>x</i></span></span>', 'مشتقة']
+  ]
+};
+
+/* يحوّل صيغة رياضية مبسّطة (لاTeX) إلى HTML المعادلات المعتمد في المشروع */
+const TEX_GREEK = { alpha:'α', beta:'β', gamma:'γ', delta:'δ', epsilon:'ε', zeta:'ζ', eta:'η', theta:'θ', iota:'ι', kappa:'κ', lambda:'λ', mu:'μ', nu:'ν', xi:'ξ', pi:'π', rho:'ρ', sigma:'σ', tau:'τ', upsilon:'υ', phi:'φ', chi:'χ', psi:'ψ', omega:'ω', Gamma:'Γ', Delta:'Δ', Theta:'Θ', Lambda:'Λ', Xi:'Ξ', Pi:'Π', Sigma:'Σ', Phi:'Φ', Psi:'Ψ', Omega:'Ω' };
+const TEX_SYMBOLS = {
+  times:'×', div:'÷', pm:'±', mp:'∓', cdot:'·', infty:'∞', partial:'∂', nabla:'∇',
+  leq:'≤', le:'≤', geq:'≥', ge:'≥', neq:'≠', ne:'≠', approx:'≈', equiv:'≡', sim:'∼', propto:'∝',
+  in:'∈', notin:'∉', subset:'⊂', subseteq:'⊆', supset:'⊇', cup:'∪', cap:'∩', emptyset:'∅',
+  forall:'∀', exists:'∃', therefore:'∴', because:'∵', angle:'∠', triangle:'△',
+  to:'→', rightarrow:'→', leftarrow:'←', leftrightarrow:'↔', Rightarrow:'⇒', Leftarrow:'⇐', Leftrightarrow:'⇔', mapsto:'↦',
+  sum:'∑', prod:'∏', int:'∫', iint:'∬', lim:'lim', log:'log', ln:'ln', sin:'sin', cos:'cos', tan:'tan', max:'max', min:'min', det:'det',
+  quad:'&nbsp;', space:'&nbsp;', ',':'&nbsp;', left:'', right:'', text:''
+};
+
+function texInline(src) {
+  let i = 0;
+  const group = () => {
+    if (src[i] !== '{') return '';
+    i++;
+    return parse('}');
+  };
+  const parse = (stop) => {
+    let out = '';
+    while (i < src.length) {
+      const c = src[i];
+      if (stop && c === stop) { i++; return out; }
+      if (c === '\u0000') {
+        let j = i + 1;
+        while (j < src.length && src[j] !== '\u0000') j++;
+        out += src.slice(i, j + 1);
+        i = j + 1;
+        continue;
+      }
+      if (c === '\\') {
+        i++;
+        let name = '';
+        while (i < src.length && /[a-zA-Z]/.test(src[i])) name += src[i++];
+        if (name === 'frac' || name === 'dfrac' || name === 'tfrac') {
+          const a = group(), b = group();
+          out += '<span class="frac"><span class="top">' + a + '</span><span class="bottom">' + b + '</span></span>';
+        } else if (name === 'sqrt') {
+          const a = group();
+          out += '<span class="sqrt"><span class="radical">√</span><span class="radicand">' + a + '</span></span>';
+        } else if (name === 'binom') {
+          const a = group(), b = group();
+          out += '<span class="binom"><span>' + a + '</span><span>' + b + '</span></span>';
+        } else if (name === 'hat' || name === 'bar' || name === 'vec' || name === 'tilde' || name === 'dot' || name === 'ddot') {
+          out += '<span class="accent ' + name + '">' + group() + '</span>';
+        } else if (TEX_GREEK[name]) {
+          out += '<i>' + TEX_GREEK[name] + '</i>';
+        } else if (name in TEX_SYMBOLS) {
+          out += TEX_SYMBOLS[name];
+        } else if (name) {
+          out += esc(name);
+        }
+        continue;
+      }
+      if (c === '{') { i++; out += parse('}'); continue; }
+      if (c === '^' || c === '_') {
+        i++;
+        const v = src[i] === '{' ? (i++, parse('}')) : esc(src[i++] || '');
+        out += c === '^' ? '<sup>' + v + '</sup>' : '<sub>' + v + '</sub>';
+        continue;
+      }
+      out += esc(c);
+      i++;
+    }
+    return out;
+  };
+  return parse();
+}
+
+function texToMath(src) {
+  let s = String(src || '').trim();
+  const holders = [];
+  s = s.replace(/\\begin\{(pmatrix|bmatrix|vmatrix|matrix|cases|aligned)\}([\s\S]*?)\\end\{\1\}/g, (m, env, body) => {
+    const rows = body.split(/\\\\/).map(r => r.trim()).filter(Boolean);
+    let html;
+    if (env === 'cases') {
+      html = '<span class="cases"><span class="mbody">' + rows.map(r => '<span>' + texInline(r) + '</span>').join('') + '</span></span>';
+    } else {
+      const wrap = env === 'vmatrix' ? 'bar' : (env === 'bmatrix' || env === 'aligned' ? 'bracket' : 'paren');
+      html = '<span class="mwrap ' + wrap + '"><span class="mbody">' +
+        rows.map(r => '<span class="mrow">' + r.split('&').map(texInline).join('') + '</span>').join('') + '</span></span>';
+    }
+    holders.push(html);
+    return '\u0000H' + (holders.length - 1) + '\u0000';
+  });
+  return texInline(s).replace(/\u0000H(\d+)\u0000/g, (m, idx) => holders[Number(idx)] || '');
+}
+
+let paletteItems = [];
+function renderEqPalette(cat) {
+  paletteItems = EQ_PALETTE[cat] || [];
+  eqPalette.innerHTML = paletteItems.map((item, index) => {
+    const isTemplate = Array.isArray(item);
+    const html = isTemplate ? item[0] : '<i>' + item + '</i>';
+    const label = isTemplate ? item[1] : item;
+    return '<button class="eq-pal-btn' + (isTemplate ? ' wide' : '') + '" type="button" data-eqpal="' + index + '" title="' + esc(label) + '">' + html + '</button>';
+  }).join('');
+}
+
+function insertEqHtml(html) {
+  if (!eqLive) return;
+  eqLive.focus();
+  const sel = window.getSelection();
+  let range = null;
+  if (sel && sel.rangeCount && eqLive.contains(sel.anchorNode)) range = sel.getRangeAt(0);
+  if (!range) {
+    range = document.createRange();
+    range.selectNodeContents(eqLive);
+    range.collapse(false);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+  range.deleteContents();
+  const frag = range.createContextualFragment(html);
+  const last = frag.lastChild;
+  range.insertNode(frag);
+  if (last) {
+    const after = document.createRange();
+    after.setStartAfter(last);
+    after.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(after);
+  }
+}
+
+function loadEqPreset(preset) {
+  if (!eqLive) return;
+  eqLive.innerHTML = preset.inner;
+  eqLive.focus();
+  const range = document.createRange();
+  range.selectNodeContents(eqLive);
+  range.collapse(false);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+if (eqTabs) eqTabs.addEventListener('click', event => {
+  const tab = event.target.closest('[data-eqtab]');
+  if (!tab) return;
+  eqTabs.querySelectorAll('.eq-tab').forEach(t => t.classList.toggle('active', t === tab));
+  renderEqPalette(tab.dataset.eqtab);
+});
+
+if (eqPalette) eqPalette.addEventListener('click', event => {
+  const btn = event.target.closest('[data-eqpal]');
+  if (!btn) return;
+  const item = paletteItems[Number(btn.dataset.eqpal)];
+  if (item) insertEqHtml(Array.isArray(item) ? item[0] : '<i>' + item + '</i>');
+});
+
+if (eqLatexApply) eqLatexApply.addEventListener('click', () => {
+  if (!eqLive) return;
+  eqLive.innerHTML = texToMath(eqLatex.value);
+  eqLive.focus();
+});
+
+if (eqInsertBtn) eqInsertBtn.addEventListener('click', () => {
+  const inner = eqLive ? eqLive.innerHTML.trim() : '';
+  if (!inner) { toast('اكتب معادلة أولًا.', 'error'); return; }
+  insertEquation(inner);
+});
+
 eqPresets.addEventListener('click', event => {
   const btn = event.target.closest('[data-eq]');
   if (!btn) return;
   const preset = EQ_PRESETS[Number(btn.dataset.eq)];
-  if (preset) insertEquation(preset.inner);
+  if (preset) loadEqPreset(preset);
 });
 
 eqCustomInsert.addEventListener('click', () => {

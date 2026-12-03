@@ -132,6 +132,32 @@ test('version badge is 1.2.8 not v3', () => {
   assert.equal(pkg.version, '1.2.8');
 });
 
+test('equation editor has Mathcha-style tools', () => {
+  const tpl = readFileSync(root + 'template.html', 'utf8');
+  for (const id of ['eqTabs', 'eqPalette', 'eqLive', 'eqLatex', 'eqLatexApply', 'eqInsertBtn']) {
+    assert.match(tpl, new RegExp('id="' + id + '"'), 'missing ' + id);
+  }
+  for (const cat of ['basic', 'greek', 'ops', 'rel', 'arrows', 'struct']) {
+    assert.match(tpl, new RegExp('data-eqtab="' + cat + '"'), 'missing category ' + cat);
+  }
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  assert.ok(app.includes('const EQ_PALETTE'));
+  assert.ok(app.includes('function texToMath'));
+  assert.ok(app.includes('function insertEqHtml'));
+  assert.ok(/function renderEqPresets/.test(app));
+  const presets = app.slice(app.indexOf('const EQ_PRESETS'), app.indexOf('function renderEqPresets'));
+  assert.ok((presets.match(/label:/g) || []).length >= 15, 'expanded math presets');
+  /* الأصناف الجديدة مسموحة حتى لا تُجرّد عند التصدير/الاستيراد */
+  for (const cls of ['binom', 'mwrap', 'cases', 'bigop', 'accent', 'mrow', 'mbody']) {
+    assert.ok(app.includes("'" + cls + "'"), 'class not allowed: ' + cls);
+  }
+  const css = readFileSync(root + 'styles/app.css', 'utf8');
+  assert.ok(css.includes('.mwrap{'));
+  assert.ok(css.includes('.cases{'));
+  assert.ok(css.includes('.bigop{'));
+  assert.ok(css.includes('.eq-dialog .eq-palette{'));
+});
+
 test('highlight does not shift the text', () => {
   const css = readFileSync(root + 'styles/app.css', 'utf8');
   const hlRules = css.split('\n').filter(l => /\.paper-body \.hl-/.test(l));

@@ -1286,6 +1286,25 @@
       <button class="dialog-close" type="button" data-close aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
 
+    <div class="eq-tabs" id="eqTabs" role="tablist" aria-label="أدوات المعادلات">
+      <button class="eq-tab active" type="button" data-eqtab="basic">أساسيات</button>
+      <button class="eq-tab" type="button" data-eqtab="greek">يونانية</button>
+      <button class="eq-tab" type="button" data-eqtab="ops">عمليات</button>
+      <button class="eq-tab" type="button" data-eqtab="rel">علاقات</button>
+      <button class="eq-tab" type="button" data-eqtab="arrows">أسهم</button>
+      <button class="eq-tab" type="button" data-eqtab="struct">هياكل</button>
+    </div>
+    <div class="eq-palette" id="eqPalette" role="group" aria-label="رموز رياضية"></div>
+
+    <div class="eq-workspace">
+      <label>المعادلة — انقر رمزًا لإدراجه أو اكتب مباشرة</label>
+      <div class="eq-live" id="eqLive" contenteditable="true" dir="ltr" role="textbox" aria-label="المعادلة"></div>
+      <div class="eq-latex-row">
+        <input id="eqLatex" type="text" dir="ltr" placeholder="\frac{a}{b}   \sqrt{x}   x^2   \sum_{i=1}^{n}" aria-label="صيغة رياضية" />
+        <button class="btn btn-soft btn-sm" type="button" id="eqLatexApply">تطبيق الصيغة</button>
+      </div>
+    </div>
+
     <div class="eq-presets" id="eqPresets"></div>
 
     <div class="eq-builder">
@@ -1330,6 +1349,10 @@
 
     <div class="dialog-actions">
       <button class="btn btn-ghost" type="button" data-close>إغلاق</button>
+      <button class="btn btn-primary" type="button" id="eqInsertBtn">
+        <svg aria-hidden="true"><use href="#i-plus"/></svg>
+        إدراج المعادلة المبنية
+      </button>
     </div>
   </div>
 </dialog>

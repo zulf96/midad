@@ -1742,6 +1742,80 @@ body[data-view="editor"] #libraryView{ display:none !important; }
   font-size:.5em; line-height:1.12;
   vertical-align:middle; margin:0 .06em 0 -.02em;
 }
+
+/* ===== أدوات رياضية موسّعة (كسور، جذور، مصفوفات، زخارف، مجاميع) ===== */
+.binom{
+  display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle;
+  margin:0 .12em; font-size:.92em;
+}
+.binom>span{ display:block; padding:0 .3em; text-align:center; line-height:1.15; }
+.binom>span:first-child{ border-bottom:1px solid currentColor; }
+.mwrap{
+  display:inline-flex; align-items:stretch; vertical-align:middle; margin:0 .12em;
+}
+.mwrap::before,.mwrap::after{ content:""; width:.34em; border:1.4px solid currentColor; }
+.mwrap.paren::before{ border-right:0; border-radius:.4em 0 0 .4em; }
+.mwrap.paren::after{ border-left:0; border-radius:0 .4em .4em 0; }
+.mwrap.bracket::before{ border-right:0; }
+.mwrap.bracket::after{ border-left:0; }
+.mwrap.bar::before,.mwrap.bar::after{ width:1.4px; }
+.mwrap .mbody{ display:inline-flex; flex-direction:column; justify-content:center; padding:0 .22em; }
+.mwrap .mrow{ display:flex; justify-content:center; gap:.55em; white-space:nowrap; }
+.mtable{
+  display:inline-grid; align-items:center; justify-items:center;
+  gap:.2em .7em; vertical-align:middle; margin:0 .16em; font-size:.96em;
+}
+.mtable .mcell{ white-space:nowrap; }
+.cases{ display:inline-flex; align-items:center; vertical-align:middle; margin:0 .16em; }
+.cases::before{
+  content:""; width:.45em; align-self:stretch; margin-right:.1em;
+  border-left:1.5px solid currentColor;
+  border-top:1px solid currentColor; border-bottom:1px solid currentColor;
+  clip-path:polygon(100% 0,100% 6%,35% 50%,100% 94%,100% 100%,0 100%,0 0);
+}
+.cases .mbody{ display:inline-flex; flex-direction:column; gap:.15em; }
+.accent{ position:relative; display:inline-block; padding-top:.28em; vertical-align:middle; }
+.accent::before{ position:absolute; left:6%; right:6%; top:.02em; font-size:.62em; line-height:1; text-align:center; }
+.accent.bar::before{ content:""; height:1px; background:currentColor; top:.16em; }
+.accent.hat::before{ content:"⌃"; }
+.accent.tilde::before{ content:"˜"; }
+.accent.vec::before{ content:"→"; }
+.accent.dot::before{ content:"˙"; }
+.accent.ddot::before{ content:"¨"; }
+.accent.under{ padding-top:0; padding-bottom:.28em; }
+.accent.under::before{ top:auto; bottom:.02em; }
+.bigop{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 .12em; }
+.bigop .sym{ font-size:1.45em; line-height:.9; }
+.bigop .lim{ font-size:.5em; line-height:1.1; white-space:nowrap; }
+.stackrel{ display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 .12em; font-size:.7em; line-height:1.05; }
+.brace-label{ position:relative; display:inline-block; vertical-align:middle; }
+.brace-label::after{ content:""; position:absolute; left:0; right:0; bottom:-.12em; border-bottom:1px solid currentColor; }
+.eq-dialog .eq-tabs{ display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px; }
+.eq-dialog .eq-tab{
+  padding:4px 9px; border:1px solid var(--ui-line); border-radius:6px;
+  background:var(--ui); color:var(--ui-ink); font:700 11px var(--font-body); cursor:pointer;
+}
+.eq-dialog .eq-tab.active{ background:var(--ui-accent); border-color:var(--ui-accent); color:#fff; }
+.eq-dialog .eq-palette{
+  display:grid; grid-template-columns:repeat(9,1fr); gap:4px;
+  max-height:150px; overflow:auto; padding:6px; margin-bottom:8px;
+  border:1px solid var(--ui-line); border-radius:7px; background:var(--ui);
+}
+.eq-dialog .eq-pal-btn{
+  min-height:30px; padding:2px; border:1px solid var(--ui-line); border-radius:5px;
+  background:#fff; color:var(--navy); font:16px/1 var(--font-math); cursor:pointer;
+}
+.eq-dialog .eq-pal-btn.wide{ grid-column:span 3; font-size:11px; font-family:var(--font-body); }
+.eq-dialog .eq-workspace{ margin-bottom:10px; }
+.eq-dialog .eq-workspace label{ display:block; font:700 11px var(--font-body); color:var(--muted); margin-bottom:4px; }
+.eq-dialog .eq-live{
+  min-height:58px; padding:8px 10px; border:1px solid var(--ui-line); border-radius:7px;
+  background:#fff; color:var(--navy); direction:ltr; text-align:left;
+  font:1.15em/1.7 var(--font-math); overflow-x:auto;
+}
+.eq-dialog .eq-latex-row{ display:flex; gap:6px; margin-top:6px; }
+.eq-dialog .eq-latex-row input{ flex:1; direction:ltr; text-align:left; font-family:var(--font-math); }
+.eq-dialog .eq-insert-row{ display:flex; justify-content:flex-end; margin-top:10px; }
 .inline-eq{
   direction:ltr; display:inline-block;
   font-family:var(--font-math); font-size:.94em; color:var(--navy);
