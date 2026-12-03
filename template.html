@@ -1818,6 +1818,37 @@
         </select>
       </div>
     </div>
+    <div class="shape-style-grid">
+      <div class="field">
+        <label for="shapeStrokeWidth">سماكة الحد</label>
+        <select id="shapeStrokeWidth">
+          <option value="1">١</option>
+          <option value="2" selected>٢</option>
+          <option value="3">٣</option>
+          <option value="4">٤</option>
+          <option value="6">٦</option>
+          <option value="8">٨</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="shapeSize">حجم الشكل</label>
+        <select id="shapeSize">
+          <option value="0.78">صغير</option>
+          <option value="0.95" selected>متوسط</option>
+          <option value="1.3">كبير</option>
+          <option value="1.8">ضخم</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="shapeBoxSize">حجم الأشكال الهندسية</label>
+        <select id="shapeBoxSize">
+          <option value="120">صغير</option>
+          <option value="164" selected>متوسط</option>
+          <option value="220">كبير</option>
+          <option value="300">ضخم</option>
+        </select>
+      </div>
+    </div>
     <div class="field">
       <label for="shapeText">النص داخل الشكل <span class="hint">(اختياري)</span></label>
       <input id="shapeText" type="text" maxlength="120" placeholder="اكتب نصًا قصيرًا أو اتركه فارغًا" />
@@ -1866,13 +1897,32 @@
       <label for="mfExpr" id="mathEqLabel">المعادلة: y = f(x)</label>
       <input id="mfExpr" type="text" value="x^2" dir="ltr" />
     </div>
+    <div class="math-controls">
+      <div class="field">
+        <label for="mathStroke">سماكة الخط</label>
+        <select id="mathStroke">
+          <option value="1">١</option><option value="1.6" selected>١٫٦</option>
+          <option value="2.6">٢٫٦</option><option value="4">٤</option><option value="6">٦</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mathSize">حجم الرسم</label>
+        <select id="mathSize">
+          <option value="180">صغير</option><option value="260" selected>متوسط</option>
+          <option value="420">كبير</option><option value="640">عريض</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mfColor">لون الخط</label>
+        <input type="color" id="mfColor" value="#C66B3D" />
+      </div>
+    </div>
     <div class="math-panel" data-mathpanel="func">
       <div class="math-controls">
         <div class="field"><label for="mfXmin">س من</label><input id="mfXmin" type="number" value="-5" /></div>
         <div class="field"><label for="mfXmax">س إلى</label><input id="mfXmax" type="number" value="5" /></div>
         <div class="field"><label for="mfYmin">ص من</label><input id="mfYmin" type="number" value="-3" /></div>
         <div class="field"><label for="mfYmax">ص إلى</label><input id="mfYmax" type="number" value="10" /></div>
-        <div class="field"><label for="mfColor">لون المنحنى</label><input type="color" id="mfColor" value="#C66B3D" /></div>
       </div>
     </div>
     <div class="math-gallery" id="mathGallery" role="group" aria-label="نوع الرسم"></div>

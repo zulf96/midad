@@ -385,6 +385,13 @@ function sanitizeHtml(html, opts) {
     const hm = /--my\s*:\s*(-?\d{1,5})px/i.exec(raw);
     if (wm) out.push('--mx:' + Math.max(-3000, Math.min(3000, Number(wm[1]))) + 'px');
     if (hm) out.push('--my:' + Math.max(-3000, Math.min(3000, Number(hm[1]))) + 'px');
+    /* متغيرات تحكم الأشكال والرسوم: السماكة والحجم واللون */
+    for (const m of raw.matchAll(/(--(?:shape-stroke|shape-font|shape-box|shape-color|shape-soft|math-stroke|math-w|math-color))\s*:\s*([^;]{1,40})/gi)) {
+      const val = m[2].trim();
+      if (/^#[0-9a-f]{3,8}$/i.test(val) || /^\d{1,4}(?:\.\d+)?(?:px|em|%)?$/i.test(val)) {
+        out.push(m[1].toLowerCase() + ':' + val);
+      }
+    }
     return out.join(';');
   }
 
@@ -1068,6 +1075,9 @@ const shapeTabs       = $('#shapeTabs');
 const shapeArrowDir   = $('#shapeArrowDir');
 const shapeStroke     = $('#shapeStroke');
 const shapeFill       = $('#shapeFill');
+const shapeStrokeWidth = $('#shapeStrokeWidth');
+const shapeSize       = $('#shapeSize');
+const shapeBoxSize    = $('#shapeBoxSize');
 const drawPanel       = $('#drawPanel');
 const drawPad         = $('#drawPad');
 const drawColor       = $('#drawColor');
@@ -1090,6 +1100,8 @@ const mfXmax          = $('#mfXmax');
 const mfYmin          = $('#mfYmin');
 const mfYmax          = $('#mfYmax');
 const mfColor         = $('#mfColor');
+const mathStroke      = $('#mathStroke');
+const mathSize        = $('#mathSize');
 const symbolDialog    = $('#symbolDialog');
 const symbolGrid      = $('#symbolGrid');
 const noteDialog      = $('#noteDialog');
@@ -8385,6 +8397,9 @@ function openShapeDialog() {
   if (shapeArrowDir) shapeArrowDir.value = '';
   if (shapeStroke) shapeStroke.value = '';
   if (shapeFill) shapeFill.value = '';
+  if (shapeStrokeWidth) shapeStrokeWidth.value = '2';
+  if (shapeSize) shapeSize.value = '.95';
+  if (shapeBoxSize) shapeBoxSize.value = '164';
   drawStrokes = [];
   activeStroke = null;
   redrawPad();
@@ -8451,7 +8466,12 @@ shapeInsertBtn.addEventListener('click', () => {
   const shapeHex = shapeColor.value === 'custom' ? normalizeHexColor(shapeColor.dataset.customHex || '') : '';
   const color = shapeHex ? 'custom' : (shapeColor.value || 'navy');
   const text = shapeText.value.trim() || 'اكتب هنا';
-  const customStyle = shapeHex ? ' style="--shape-color:' + shapeHex + ';--shape-soft:' + shapeHex + '26"' : '';
+  const sw = shapeStrokeWidth ? Number(shapeStrokeWidth.value || 2) : 2;
+  const font = shapeSize ? (shapeSize.value || '.95') : '.95';
+  const box = shapeBoxSize ? (shapeBoxSize.value || '164') : '164';
+  const styleParts = ['--shape-stroke:' + sw + 'px', '--shape-font:' + font + 'em', '--shape-box:' + box + 'px'];
+  if (shapeHex) { styleParts.unshift('--shape-color:' + shapeHex, '--shape-soft:' + shapeHex + '26'); }
+  const customStyle = ' style="' + styleParts.join(';') + '"';
   const styles = [shapeArrowDir && shapeArrowDir.value, shapeStroke && shapeStroke.value, shapeFill && shapeFill.value]
     .filter(Boolean).join(' ');
   const cls = ['shape', 'shape-' + selectedShape, 'shape-' + color, styles].filter(Boolean).join(' ');
@@ -8512,8 +8532,15 @@ function mathEval(expr, x) {
   return sum();
 }
 
+function mathFigureAttrs() {
+  const sw = mathStroke ? (mathStroke.value || '1.6') : '1.6';
+  const w = mathSize ? (mathSize.value || '760') : '760';
+  const color = mfColor ? mfColor.value : '#C66B3D';
+  return ' style="--math-stroke:' + sw + ';--math-w:' + w + 'px;--math-color:' + color + '"' +
+    ' data-math-stroke="' + sw + '" data-math-w="' + w + '" data-math-color="' + color + '"';
+}
 function svgFigure(content, caption) {
-  return '<figure class="doc-figure math-figure">' +
+  return '<figure class="doc-figure math-figure"' + mathFigureAttrs() + '>' +
     '<svg viewBox="0 0 760 420" width="760" height="420" xmlns="http://www.w3.org/2000/svg">' + content + '</svg>' +
     (caption ? '<figcaption>' + esc(caption) + '</figcaption>' : '') + '</figure><p><br></p>';
 }
@@ -8574,7 +8601,7 @@ function mathPlot(expr, xmin, xmax, ymin, ymax, color, caption) {
     const Y = Math.max(m.T, Math.min(m.H - m.B, m.sy(y))).toFixed(1);
     d += (d ? ' L ' : 'M ') + X + ' ' + Y;
   }
-  return svgFigure(m.svg + '<path d="' + d + '" fill="none" stroke="' + esc(color) + '" stroke-width="2.6" stroke-linejoin="round"/>', caption);
+  return svgFigure(m.svg + '<path d="' + d + '" fill="none" stroke="' + esc(color) + '" style="stroke-width:var(--math-stroke,2.6)" stroke-linejoin="round"/>', caption);
 }
 
 function mathChart(values, labels, type) {
@@ -8635,8 +8662,8 @@ function mathDualPlot(expr, caption) {
   }
   const axes = '<line x1="60" y1="210" x2="700" y2="210" stroke="#16283d" stroke-width="1.4"/>' +
     '<line x1="380" y1="20" x2="380" y2="400" stroke="#16283d" stroke-width="1.4"/>';
-  return svgFigure(axes + '<path d="' + up + '" fill="none" stroke="#C66B3D" stroke-width="2.4"/>' +
-    '<path d="' + down + '" fill="none" stroke="#C66B3D" stroke-width="2.4"/>', caption);
+  return svgFigure(axes + '<path d="' + up + '" fill="none" stroke="' + color + '" style="stroke-width:var(--math-stroke,2.4)"/>' +
+    '<path d="' + down + '" fill="none" stroke="' + color + '" style="stroke-width:var(--math-stroke,2.4)"/>', caption);
 }
 
 /* القيم إمّا قائمة مفصولة بفواصل أو ناتج تقييم المعادلة عند س = 1..5 */
@@ -8879,6 +8906,9 @@ function openMathDrawDialog(figure) {
   mathTargetFigure = figure || null;
   if (mathUpdateBtn) mathUpdateBtn.hidden = !mathTargetFigure;
   if (mathDrawInsert) mathDrawInsert.hidden = !!mathTargetFigure;
+  if (mathStroke) mathStroke.value = figure && figure.dataset.mathStroke ? figure.dataset.mathStroke : '1.6';
+  if (mathSize) mathSize.value = figure && figure.dataset.mathW ? figure.dataset.mathW : '260';
+  if (mfColor) mfColor.value = figure && figure.dataset.mathColor ? figure.dataset.mathColor : '#C66B3D';
   const kind = figure ? (figure.dataset.mathKind || 'function') : 'function';
   if (mfExpr) mfExpr.value = figure ? (figure.dataset.mathEq || mathDefaultEq(kind)) : 'x^2';
   const tab = kind === 'function' ? 'function' :
@@ -8904,7 +8934,7 @@ if (mathGallery) mathGallery.addEventListener('click', event => {
   renderMathPreview();
 });
 [['input', mfExpr], ['input', mfXmin], ['input', mfXmax], ['input', mfYmin], ['input', mfYmax],
- ['input', mfColor], ['input', mathValues], ['input', mathLabels]].forEach(([ev, el]) => {
+ ['input', mfColor], ['input', mathValues], ['input', mathLabels], ['input', mathStroke], ['input', mathSize]].forEach(([ev, el]) => {
   if (el) el.addEventListener(ev, renderMathPreview);
 });
 if (mathDrawInsert) mathDrawInsert.addEventListener('click', () => {
@@ -8983,7 +9013,7 @@ const PLOT_TYPES = [
 
 function techShapeFigure(shape) {
   const [, label, d, vb] = shape;
-  return '<figure class="doc-figure math-figure"><svg class="tech-symbol" viewBox="' + (vb || '0 0 23 20') +
+  return '<figure class="doc-figure math-figure"' + mathFigureAttrs() + '><svg class="tech-symbol" viewBox="' + (vb || '0 0 23 20') +
     '" width="230" height="200"><path d="' + d + '"/></svg><figcaption>' + esc(label) + '</figcaption></figure><p><br></p>';
 }
 

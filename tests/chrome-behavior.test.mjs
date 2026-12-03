@@ -132,6 +132,25 @@ test('version badge is 1.2.8 not v3', () => {
   assert.equal(pkg.version, '1.2.8');
 });
 
+test('shape and diagram stroke, color and size are controllable', () => {
+  const tpl = readFileSync(root + 'template.html', 'utf8');
+  for (const id of ['shapeStrokeWidth', 'shapeSize', 'shapeBoxSize', 'mathStroke', 'mathSize', 'mfColor']) {
+    assert.match(tpl, new RegExp('id="' + id + '"'), 'missing control ' + id);
+  }
+  const app = readFileSync(root + 'src/app.js', 'utf8');
+  assert.ok(app.includes('--shape-stroke:'));
+  assert.ok(app.includes('--shape-font:'));
+  assert.ok(app.includes('--shape-box:'));
+  assert.ok(app.includes('--math-stroke:'));
+  assert.ok(app.includes('--math-w:'));
+  assert.ok(app.includes('shape-color|shape-soft|math-stroke'));
+  const css = readFileSync(root + 'styles/app.css', 'utf8');
+  assert.ok(css.includes('border:var(--shape-stroke,2px)'));
+  assert.ok(css.includes('font-size:var(--shape-font,.95em)'));
+  assert.ok(css.includes('stroke-width:var(--math-stroke,1.6)'));
+  assert.ok(css.includes('max-width:var(--math-w,260px)'));
+});
+
 test('Mathcha diagram and plot palettes are available', () => {
   const tpl = readFileSync(root + 'template.html', 'utf8');
   for (const tab of ['tech', 'plots']) {

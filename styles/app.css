@@ -1599,9 +1599,9 @@ body[data-view="editor"] #libraryView{ display:none !important; }
 .paper-body .shape{
   display:flex; align-items:center; justify-content:center; text-align:center;
   margin:1.2em auto; padding:.85em 1.1em; min-height:64px; max-width:100%;
-  font-family:var(--font-head); font-size:.95em; font-weight:700; line-height:1.7;
+  font-family:var(--font-head); font-size:var(--shape-font,.95em); font-weight:700; line-height:1.7;
   color:var(--navy); background:var(--shape-soft,#f1f6f8);
-  border:2px solid var(--shape-color,var(--accent)); border-radius:var(--radius-3);
+  border:var(--shape-stroke,2px) solid var(--shape-color,var(--accent)); border-radius:var(--radius-3);
   break-inside:avoid;
 }
 .shape-coral{ --shape-color:var(--clay); --shape-soft:#fff2ec; }
@@ -1612,7 +1612,7 @@ body[data-view="editor"] #libraryView{ display:none !important; }
 .shape-rose{ --shape-color:#e84393; --shape-soft:#fdeef6; }
 .paper-body .shape-round{ border-radius:var(--radius-pill); }
 .paper-body .shape-circle{
-  width:164px; height:164px; min-height:0; border-radius:50%;
+  width:var(--shape-box,164px); height:var(--shape-box,164px); min-height:0; border-radius:50%;
   margin-inline:auto; padding:1em;
 }
 .paper-body .shape-arrow{
@@ -1626,13 +1626,13 @@ body[data-view="editor"] #libraryView{ display:none !important; }
   border-radius:0; background:none;
 }
 .paper-body .shape-triangle{
-  width:182px; height:152px; min-height:0; padding:0 1.6em 1.1em;
+  width:var(--shape-box,182px); height:calc(var(--shape-box,182px) * .84); min-height:0; padding:0 1.6em 1.1em;
   align-items:flex-end; border:0; border-radius:0;
   background:var(--shape-color,var(--accent)); color:#fff;
   clip-path:polygon(50% 0,100% 100%,0 100%);
 }
 .paper-body .shape-star{
-  width:172px; height:172px; min-height:0; padding:1.5em;
+  width:var(--shape-box,172px); height:var(--shape-box,172px); min-height:0; padding:1.5em;
   border:0; border-radius:0;
   background:var(--shape-color,var(--accent)); color:#fff;
   clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
@@ -1674,9 +1674,9 @@ body[data-view="editor"] .math-figure{ cursor:pointer; outline:1px dashed transp
 body[data-view="editor"] .math-figure:hover{ outline-color:rgba(198,107,61,.45); }
 .math-eq-field{ margin-bottom:8px; }
 .math-eq-field input{ direction:ltr; text-align:left; font-family:var(--font-math); font-size:14px; }
-.math-figure svg{ display:block; width:100%; max-width:760px; height:auto; margin:auto; overflow:visible; font-family:var(--font-math); }
-.math-figure svg.tech-symbol{ max-width:260px; height:auto; }
-.math-figure svg.tech-symbol path{ stroke:var(--navy); fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.math-figure svg{ display:block; width:var(--math-w,100%); max-width:var(--math-w,760px); height:auto; margin:auto; overflow:visible; font-family:var(--font-math); }
+.math-figure svg.tech-symbol{ max-width:var(--math-w,260px); height:auto; }
+.math-figure svg.tech-symbol path{ stroke:var(--math-color,var(--navy)); fill:none; stroke-width:var(--math-stroke,1.6); stroke-linecap:round; stroke-linejoin:round; }
 .math-figure figcaption{ font:700 11px var(--font-body); color:var(--muted); margin-top:4px; }
 .math-tabs{ display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px; }
 .math-tab{ padding:4px 10px; border:1px solid var(--ui-line); border-radius:6px; background:var(--ui); color:var(--ui-ink); font:700 11px var(--font-body); cursor:pointer; }
